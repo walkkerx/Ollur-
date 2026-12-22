@@ -35,7 +35,7 @@ function FallbackArchitecturalSvg({ code, label }: { code: PropertyCode; label: 
   // Tailored minimal line-art elevations for the 5 flagship locations + distinct fallback patterns
   if (code === 'CPH2') {
     return (
-      <svg viewBox="0 0 220 140" className="w-full h-full" role="img" aria-label={label} fill="none" stroke="#201F1F" strokeWidth="1.2">
+      <svg viewBox="0 0 220 140" className="w-full h-full mix-blend-multiply" role="img" aria-label={label} fill="none" stroke="#201F1F" strokeWidth="1.2">
         <path d="M18 106 L74 72 L120 90 L166 64 L204 82 L204 102 L152 126 L94 104 L46 124 L18 112 Z" fill="#fff" />
         <path d="M74 72 L74 92 M120 90 L120 112 M166 64 L166 86 M152 104 L152 126" />
         <path d="M24 102 L72 78 L118 96 L166 72 L198 86" strokeDasharray="3 3" opacity="0.65" />
@@ -48,7 +48,7 @@ function FallbackArchitecturalSvg({ code, label }: { code: PropertyCode; label: 
 
   if (code === 'CPH3') {
     return (
-      <svg viewBox="0 0 220 140" className="w-full h-full" role="img" aria-label={label} fill="none" stroke="#201F1F" strokeWidth="1.2">
+      <svg viewBox="0 0 220 140" className="w-full h-full mix-blend-multiply" role="img" aria-label={label} fill="none" stroke="#201F1F" strokeWidth="1.2">
         <rect x="14" y="64" width="192" height="48" fill="#fff" />
         <rect x="34" y="48" width="52" height="16" fill="#fff" />
         <rect x="134" y="42" width="44" height="22" fill="#fff" />
@@ -66,7 +66,7 @@ function FallbackArchitecturalSvg({ code, label }: { code: PropertyCode; label: 
 
   if (code === 'AAR') {
     return (
-      <svg viewBox="0 0 220 160" className="w-full h-full" role="img" aria-label={label} fill="none" stroke="#201F1F" strokeWidth="1.2">
+      <svg viewBox="0 0 220 160" className="w-full h-full mix-blend-multiply" role="img" aria-label={label} fill="none" stroke="#201F1F" strokeWidth="1.2">
         <rect x="84" y="18" width="58" height="122" fill="#fff" />
         <rect x="28" y="96" width="56" height="44" fill="#fff" />
         <rect x="142" y="106" width="48" height="34" fill="#fff" />
@@ -86,7 +86,7 @@ function FallbackArchitecturalSvg({ code, label }: { code: PropertyCode; label: 
 
   if (code === 'MAL') {
     return (
-      <svg viewBox="0 0 220 150" className="w-full h-full" role="img" aria-label={label} fill="none" stroke="#201F1F" strokeWidth="1.2">
+      <svg viewBox="0 0 220 150" className="w-full h-full mix-blend-multiply" role="img" aria-label={label} fill="none" stroke="#201F1F" strokeWidth="1.2">
         <rect x="30" y="34" width="128" height="96" fill="#fff" />
         <rect x="158" y="64" width="38" height="66" fill="#fff" />
         {Array.from({ length: 7 }).map((_, r) => (
@@ -103,7 +103,7 @@ function FallbackArchitecturalSvg({ code, label }: { code: PropertyCode; label: 
 
   // Warsaw Wenedow & general courtyard elevation
   return (
-    <svg viewBox="0 0 220 150" className="w-full h-full" role="img" aria-label={label} fill="none" stroke="#201F1F" strokeWidth="1.2">
+    <svg viewBox="0 0 220 150" className="w-full h-full mix-blend-multiply" role="img" aria-label={label} fill="none" stroke="#201F1F" strokeWidth="1.2">
       <path d="M18 118 L72 90 L132 108 L194 82 L206 118 Z" fill="#EFEEEA" strokeOpacity="0.3" />
       <path d="M68 58 L142 36 L142 102 L68 122 Z" fill="#fff" />
       <path d="M142 36 L184 52 L184 114 L142 102 Z" fill="#F6F5F1" />

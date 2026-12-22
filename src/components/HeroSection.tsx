@@ -66,9 +66,9 @@ export function HeroSection({ onSearchBooking }: HeroSectionProps) {
 
   return (
     <section id="top" className="bg-white pt-3 pb-10 sm:pb-12">
-      <div className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 relative">
+      <div className="max-w-[1720px] mx-auto px-5 sm:px-8 lg:px-10 relative">
         {/* Rounded Hero Media Card */}
-        <div className="relative rounded-2xl overflow-hidden min-h-[430px] sm:min-h-[500px] lg:min-h-[530px] flex items-center bg-[#201F1F]">
+        <div className="relative rounded-2xl overflow-hidden min-h-[400px] sm:min-h-[500px] lg:min-h-[560px] flex items-center bg-[#201F1F]">
           {HERO_SLIDES.map((slide, idx) => (
             <div
               key={slide.src}
@@ -88,22 +88,22 @@ export function HeroSection({ onSearchBooking }: HeroSectionProps) {
           <div className="absolute inset-0 bg-gradient-to-r from-black/60 via-black/30 to-transparent" />
 
           {/* Text Block */}
-          <div className="relative z-10 px-6 sm:px-12 lg:px-16 pb-16 sm:pb-12 max-w-4xl">
-            <h1 className="font-display font-bold tracking-tight text-white text-[clamp(2.25rem,5vw,4rem)] leading-[1.12]">
+          <div className="relative z-10 px-5 sm:px-12 lg:px-16 pt-10 pb-20 sm:py-16 max-w-4xl">
+            <h1 className="font-display font-bold tracking-tight text-white text-[clamp(2rem,5.2vw,4.35rem)] leading-[1.1] break-words">
               Living spaces for{' '}
-              <span className="inline-block bg-[#bb1e07] text-white px-3.5 py-0.5 sm:px-4 sm:py-1 leading-[1.08] align-baseline">
+              <span className="inline-block bg-[#bb1e07] text-white px-3 py-0.5 sm:px-4 sm:py-1 leading-[1.08] align-baseline mt-1 sm:mt-0">
                 {ROTATING_WORDS[wordIndex]}
               </span>
             </h1>
-            <p className="mt-3 text-base sm:text-lg font-medium text-white/95">
+            <p className="mt-4 text-base sm:text-xl font-medium text-white/95">
               Student accommodation &amp; short stay
             </p>
             <a
               href="#locations"
-              className="mt-5 inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#bb1e07] text-white text-[11px] font-bold uppercase tracking-[0.06em] hover:bg-[#941705] transition-colors"
+              className="mt-6 inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#bb1e07] text-white text-[12px] font-bold uppercase tracking-[0.06em] hover:bg-[#941705] transition-colors"
             >
               Explore Locations
-              <MapPin className="w-3.5 h-3.5" />
+              <MapPin className="w-4 h-4" />
             </a>
           </div>
 
@@ -112,16 +112,16 @@ export function HeroSection({ onSearchBooking }: HeroSectionProps) {
             type="button"
             aria-label="Next hero slide"
             onClick={() => setSlideIndex((prev) => (prev + 1) % HERO_SLIDES.length)}
-            className="hidden sm:flex absolute right-6 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-white text-[#201F1F] hover:bg-[#B7FFBF] transition-colors items-center justify-center shadow-md cursor-pointer"
+            className="hidden sm:flex absolute right-6 top-1/2 -translate-y-1/2 z-10 w-11 h-11 rounded-full bg-white text-[#201F1F] hover:bg-[#B7FFBF] transition-colors items-center justify-center shadow-md cursor-pointer"
           >
-            <ArrowRight className="w-4 h-4" />
+            <ArrowRight className="w-5 h-5" />
           </button>
         </div>
 
         {/* Floating White Pill Booking Bar straddling hero bottom edge */}
         <form
           onSubmit={handleSubmit}
-          className="relative z-20 -mt-9 sm:-mt-8 mx-auto max-w-[920px] bg-white rounded-2xl lg:rounded-full border border-[#D9D6D2] shadow-[0_12px_32px_rgba(0,0,0,0.08)] px-4 sm:px-6 py-3 lg:py-2.5"
+          className="relative z-20 -mt-9 sm:-mt-9 mx-auto max-w-[1060px] bg-white rounded-2xl lg:rounded-full border border-[#D9D6D2] shadow-[0_14px_34px_rgba(0,0,0,0.09)] px-5 sm:px-7 py-3.5"
         >
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1.35fr_1fr_1fr_1fr_auto] items-center gap-3 lg:gap-0">
             {/* Location */}
@@ -215,14 +215,15 @@ export function HeroSection({ onSearchBooking }: HeroSectionProps) {
               </div>
             </div>
 
-            {/* Red Circle Search Button */}
-            <div className="flex justify-end lg:pl-2">
+            {/* Search Button (full pill on mobile/tablet, crisp circle on desktop) */}
+            <div className="sm:col-span-2 lg:col-span-1 flex justify-end lg:pl-2 pt-1 lg:pt-0">
               <button
                 type="submit"
                 aria-label="Search available rooms"
-                className="w-10 h-10 rounded-full bg-[#bb1e07] text-white hover:bg-[#941705] transition-colors flex items-center justify-center shrink-0 cursor-pointer"
+                className="w-full lg:w-10 h-11 lg:h-10 rounded-full bg-[#bb1e07] text-white hover:bg-[#941705] transition-colors flex items-center justify-center gap-2 shrink-0 cursor-pointer text-xs font-bold uppercase tracking-[0.06em]"
               >
                 <Search className="w-4 h-4" />
+                <span className="lg:hidden">Search Rooms</span>
               </button>
             </div>
           </div>

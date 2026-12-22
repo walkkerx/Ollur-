@@ -39,25 +39,25 @@ interface FeaturesSectionProps {
 export function FeaturesSection({ onBookNow }: FeaturesSectionProps) {
   return (
     <section id="included" className="bg-white py-16 sm:py-24">
-      <div className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-[1720px] mx-auto px-5 sm:px-8 lg:px-10">
         {/* Eyebrow Rule */}
-        <div className="border-t border-[#D9D6D2] pt-3 mb-10 flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.12em] text-[#57534E]">
+        <div className="border-t border-[#111111]/40 pt-4 mb-10 flex items-center gap-2 text-[11px] sm:text-[12px] font-bold uppercase tracking-[0.12em] text-[#201F1F]">
           <span className="w-1.5 h-1.5 rounded-full bg-[#111111]" aria-hidden="true" />
           <span>What’s included in the rent</span>
         </div>
 
-        <h2 className="font-display text-3xl sm:text-[2.25rem] font-bold tracking-tight text-[#111111] mb-10">
+        <h2 className="font-display text-3xl sm:text-[2.65rem] font-bold tracking-tight text-[#111111] mb-10">
           What’s included in the rent
         </h2>
 
         {/* Exact 3-Column Grid of all 13 Amenities */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-5 gap-y-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-7">
           {AMENITIES.map((item) => {
             const Icon = ICON_MAP[item.iconName as keyof typeof ICON_MAP] || Wifi;
             return (
               <div
                 key={item.id}
-                className="rounded-xl overflow-hidden bg-[#EFEEEA] flex flex-col"
+                className="rounded-2xl overflow-hidden bg-[#EFEEEA] flex flex-col"
               >
                 <div className="aspect-[16/10] w-full overflow-hidden bg-[#E5E3DF]">
                   <ResilientImage
@@ -67,15 +67,15 @@ export function FeaturesSection({ onBookNow }: FeaturesSectionProps) {
                     className="w-full h-full object-cover"
                   />
                 </div>
-                <div className="p-4 flex items-start gap-3">
-                  <div className="w-8 h-8 rounded-full bg-[#0aa3a9] text-white flex items-center justify-center shrink-0 mt-0.5">
+                <div className="p-5 flex items-start gap-3.5">
+                  <div className="w-9 h-9 rounded-full bg-[#0aa3a9] text-white flex items-center justify-center shrink-0 mt-0.5">
                     <Icon className="w-4 h-4" />
                   </div>
                   <div className="min-w-0">
-                    <h3 className="font-display text-[15px] font-bold text-[#111111] leading-snug">
+                    <h3 className="font-display text-[17px] font-bold text-[#111111] leading-snug">
                       {item.title}
                     </h3>
-                    <p className="text-xs text-[#57534E] mt-0.5 leading-relaxed">
+                    <p className="text-[13px] text-[#4A4744] mt-1 leading-relaxed">
                       {item.subtitle}
                     </p>
                   </div>
@@ -90,7 +90,7 @@ export function FeaturesSection({ onBookNow }: FeaturesSectionProps) {
           <button
             type="button"
             onClick={onBookNow}
-            className="inline-flex items-center justify-center px-7 py-3 rounded-full bg-[#bb1e07] text-white text-[11px] font-bold uppercase tracking-[0.06em] hover:bg-[#941705] transition-colors cursor-pointer"
+            className="inline-flex items-center justify-center px-8 py-3.5 rounded-full bg-[#bb1e07] text-white text-[12px] font-bold uppercase tracking-[0.06em] hover:bg-[#941705] transition-colors cursor-pointer"
           >
             Book Your Room
           </button>

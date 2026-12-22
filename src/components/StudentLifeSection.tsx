@@ -14,14 +14,14 @@ export function StudentLifeSection({ onBookNow }: StudentLifeSectionProps) {
 
   return (
     <section className="bg-[#0aa3a9] text-[#111111] py-16 sm:py-24">
-      <div className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-[1720px] mx-auto px-5 sm:px-8 lg:px-10">
         {/* Eyebrow Rule */}
-        <div className="border-t border-black/20 pt-3 mb-8 flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.12em] text-[#111111]/85">
+        <div className="border-t border-black/30 pt-4 mb-8 flex items-center gap-2 text-[11px] sm:text-[12px] font-bold uppercase tracking-[0.12em] text-[#111111]">
           <span className="w-1.5 h-1.5 rounded-full bg-[#111111]" aria-hidden="true" />
           <span>Loved by more than 5000 students</span>
         </div>
 
-        <h2 className="font-display text-3xl sm:text-[2.25rem] font-bold tracking-tight text-[#111111] mb-8">
+        <h2 className="font-display text-3xl sm:text-[2.65rem] font-bold tracking-tight text-[#111111] mb-8">
           Hear from our students
         </h2>
 
@@ -42,7 +42,7 @@ export function StudentLifeSection({ onBookNow }: StudentLifeSectionProps) {
           <div className="lg:col-span-8 relative">
             <span
               aria-hidden="true"
-              className="font-display text-[120px] leading-none text-white/25 absolute -top-10 -left-4 select-none pointer-events-none"
+              className="font-display text-[88px] sm:text-[120px] leading-none text-white/25 absolute -top-6 sm:-top-10 -left-1 sm:-left-4 select-none pointer-events-none"
             >
               &ldquo;
             </span>

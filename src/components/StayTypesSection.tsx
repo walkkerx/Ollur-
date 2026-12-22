@@ -10,8 +10,8 @@ interface StayTypesSectionProps {
 export function StayTypesSection({ onSelectStayType }: StayTypesSectionProps) {
   return (
     <section className="bg-white py-16 sm:py-24">
-      <div className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="border-t border-[#D9D6D2] pt-3 mb-10 grid grid-cols-2 text-[10px] font-bold uppercase tracking-[0.12em] text-[#57534E]">
+      <div className="max-w-[1720px] mx-auto px-5 sm:px-8 lg:px-10">
+        <div className="border-t border-[#111111]/40 pt-4 mb-10 flex flex-wrap items-center justify-between sm:grid sm:grid-cols-2 gap-x-4 gap-y-1 text-[11px] sm:text-[12px] font-bold uppercase tracking-[0.12em] text-[#201F1F]">
           <div className="flex items-center gap-2">
             <span className="w-1.5 h-1.5 rounded-full bg-[#111111]" aria-hidden="true" />
             <span>Stay Types</span>
@@ -19,7 +19,7 @@ export function StayTypesSection({ onSelectStayType }: StayTypesSectionProps) {
           <div className="text-left sm:pl-6">Find your space</div>
         </div>
 
-        <h2 className="font-display text-4xl sm:text-[3rem] font-bold tracking-tight text-[#111111] mb-10">
+        <h2 className="font-display text-4xl sm:text-[3.3rem] font-bold tracking-tight text-[#111111] mb-10">
           Stays to suit you.
         </h2>
 

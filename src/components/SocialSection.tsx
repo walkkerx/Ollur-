@@ -10,8 +10,8 @@ const CHANNELS = [
 export function SocialSection() {
   return (
     <section className="bg-[#B7FFBF] py-16 sm:py-20">
-      <div className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="border-t border-black/15 pt-3 mb-8 grid grid-cols-2 text-[10px] font-bold uppercase tracking-[0.12em] text-[#111111]/80">
+      <div className="max-w-[1720px] mx-auto px-5 sm:px-8 lg:px-10">
+        <div className="border-t border-black/30 pt-4 mb-8 flex flex-wrap items-center justify-between sm:grid sm:grid-cols-2 gap-x-4 gap-y-1 text-[11px] sm:text-[12px] font-bold uppercase tracking-[0.12em] text-[#111111]">
           <div className="flex items-center gap-2">
             <span className="w-1.5 h-1.5 rounded-full bg-[#111111]" aria-hidden="true" />
             <span>Get Social</span>
@@ -19,7 +19,7 @@ export function SocialSection() {
           <div className="text-left sm:pl-6">Latest social media posts</div>
         </div>
 
-        <h2 className="font-display text-3xl sm:text-[2.5rem] font-bold tracking-tight text-[#111111] max-w-4xl leading-tight mb-8">
+        <h2 className="font-display text-3xl sm:text-[2.85rem] font-bold tracking-tight text-[#111111] max-w-4xl leading-tight mb-8">
           Follow us on our social media channels and get inspired
         </h2>
 

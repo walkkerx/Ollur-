@@ -5,7 +5,7 @@ import { ResilientImage } from './ResilientImage';
 export function StatsSection() {
   return (
     <section id="impact" className="bg-white py-14 sm:py-20">
-      <div className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-[1720px] mx-auto px-5 sm:px-8 lg:px-10">
         <h2 className="font-display text-3xl sm:text-[2.25rem] font-bold tracking-tight text-[#111111] mb-8">
           We’ve made a lasting impact on our residents
         </h2>

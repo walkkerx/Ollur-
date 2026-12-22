@@ -188,9 +188,9 @@ export function ReviewsSection({ user }: ReviewsSectionProps) {
 
   return (
     <section id="reviews" className="bg-white py-16 sm:py-24">
-      <div className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-[1720px] mx-auto px-5 sm:px-8 lg:px-10">
         {/* Dual-Column Eyebrow Rule matching screenshot */}
-        <div className="border-t border-[#D9D6D2] pt-3 mb-10 grid grid-cols-2 text-[10px] font-bold uppercase tracking-[0.12em] text-[#57534E]">
+        <div className="border-t border-[#111111]/40 pt-4 mb-10 flex flex-wrap items-center justify-between sm:grid sm:grid-cols-2 gap-x-4 gap-y-1 text-[11px] sm:text-[12px] font-bold uppercase tracking-[0.12em] text-[#201F1F]">
           <div className="flex items-center gap-2">
             <span className="w-1.5 h-1.5 rounded-full bg-[#111111]" aria-hidden="true" />
             <span>Testimonials</span>
@@ -199,7 +199,7 @@ export function ReviewsSection({ user }: ReviewsSectionProps) {
         </div>
 
         <div className="flex flex-wrap items-end justify-between gap-4 mb-10">
-          <h2 className="font-display text-3xl sm:text-[2.25rem] font-bold tracking-tight text-[#111111]">
+          <h2 className="font-display text-3xl sm:text-[2.65rem] font-bold tracking-tight text-[#111111]">
             Don’t just take our word for it
           </h2>
           <button
@@ -348,7 +348,7 @@ export function ReviewsSection({ user }: ReviewsSectionProps) {
                 <article
                   key={rev.id}
                   onClick={() => setExpandedId(isExpanded ? null : rev.id)}
-                  className="snap-start shrink-0 w-[260px] sm:w-[250px] bg-[#F6F5F1] rounded-lg p-5 flex flex-col cursor-pointer hover:bg-[#EFEEEA] transition-colors"
+                  className="snap-start shrink-0 w-[82vw] max-w-[280px] sm:w-[250px] bg-[#F6F5F1] rounded-lg p-5 flex flex-col cursor-pointer hover:bg-[#EFEEEA] transition-colors"
                 >
                   <div className="flex items-start justify-between gap-2 mb-3">
                     <div className="flex items-center gap-2.5 min-w-0">

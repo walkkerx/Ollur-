@@ -15,10 +15,15 @@ export interface RoomOption {
   id: string;
   name: string;
   sizeSqm: number;
+  sizeRangeLabel?: string;
   maxGuests: number;
   monthlyPrice: number;
+  originalMonthlyPrice?: number;
   nightlyPrice: number;
   available: boolean;
+  soldOut?: boolean;
+  perPerson?: boolean;
+  offerBanner?: string;
   description: string;
 }
 
