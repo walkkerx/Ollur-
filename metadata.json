@@ -1,0 +1,6 @@
+{
+  "name": "Basecamp by Xior",
+  "description": "Student accommodation, hotel rooms, and short stays across Poland, Germany, Denmark, and Sweden. Explore locations, compare room options, manage bookings, and connect with our community.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

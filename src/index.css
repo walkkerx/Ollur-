@@ -1,0 +1,45 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Outfit", system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
+  --color-bordeaux: #bb1e07;
+  --color-bordeaux-dark: #941705;
+  --color-mint: #b7ffbf;
+  --color-mint-soft: #e6ffea;
+  --color-teal-brand: #0aa3a9;
+  --color-teal-deep: #077b80;
+  --color-sand: #efeeea;
+  --color-sand-border: #d9d6d2;
+  --color-canvas: #f6f5f1;
+  --color-ink: #201f1f;
+  --color-ink-muted: #57534e;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+  }
+}
+
+.text-balance {
+  text-wrap: balance;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Hide scrollbars cleanly on horizontal carousels while keeping scroll functional */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
