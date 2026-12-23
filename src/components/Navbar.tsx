@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { User } from 'firebase/auth';
 import { ChevronDown, Mail, Menu, Phone, X } from 'lucide-react';
-import { HOTEL_PROPERTIES, STUDENT_PROPERTIES } from '../data/properties';
+import { CORRIDOR_META, STUDENT_PROPERTIES } from '../data/properties';
 import type { Property } from '../types';
 import { BuildingSketch } from './BuildingSketch';
 
@@ -16,196 +16,38 @@ interface NavbarProps {
   onSelectProperty: (property: Property) => void;
 }
 
-const LANGUAGES = ['ENG', 'PL', 'DE', 'DA', 'ES'] as const;
+const LANGUAGES = ['ENG', 'FR', 'SW', 'AR', 'PT'] as const;
 
-type CountryKey = 'Denmark' | 'Sweden' | 'Poland' | 'Germany';
+export function OllurLogo({ light = false, size = 'md' }: { light?: boolean; size?: 'sm' | 'md' | 'lg' }) {
+  const sizeClass =
+    size === 'sm'
+      ? 'text-[21px]'
+      : size === 'lg'
+      ? 'text-[32px]'
+      : 'text-[24px] sm:text-[27px]';
 
-function CountryFlag({ country }: { country: CountryKey }) {
-  if (country === 'Denmark') {
-    return (
-      <svg
-        viewBox="0 0 28 20"
-        className="w-6 h-[17px] rounded-[2px] shadow-[0_0_0_1px_rgba(0,0,0,0.08)] shrink-0"
-        aria-hidden="true"
-      >
-        <rect width="28" height="20" fill="#C60C30" />
-        <rect x="8" width="3.5" height="20" fill="#FFFFFF" />
-        <rect y="8.25" width="28" height="3.5" fill="#FFFFFF" />
-      </svg>
-    );
-  }
-  if (country === 'Sweden') {
-    return (
-      <svg
-        viewBox="0 0 28 20"
-        className="w-6 h-[17px] rounded-[2px] shadow-[0_0_0_1px_rgba(0,0,0,0.08)] shrink-0"
-        aria-hidden="true"
-      >
-        <rect width="28" height="20" fill="#006AA7" />
-        <rect x="8" width="3.5" height="20" fill="#FECC00" />
-        <rect y="8.25" width="28" height="3.5" fill="#FECC00" />
-      </svg>
-    );
-  }
-  if (country === 'Poland') {
-    return (
-      <svg
-        viewBox="0 0 28 20"
-        className="w-6 h-[17px] rounded-[2px] shadow-[0_0_0_1px_rgba(0,0,0,0.08)] shrink-0"
-        aria-hidden="true"
-      >
-        <rect width="28" height="10" fill="#FFFFFF" />
-        <rect y="10" width="28" height="10" fill="#DC143C" />
-      </svg>
-    );
-  }
   return (
-    <svg
-      viewBox="0 0 28 20"
-      className="w-6 h-[17px] rounded-[2px] shadow-[0_0_0_1px_rgba(0,0,0,0.08)] shrink-0"
-      aria-hidden="true"
-    >
-      <rect width="28" height="6.67" fill="#000000" />
-      <rect y="6.67" width="28" height="6.67" fill="#DD0000" />
-      <rect y="13.34" width="28" height="6.66" fill="#FFCE00" />
-    </svg>
+    <span className="inline-flex flex-col leading-none select-none">
+      <span
+        className={`font-display font-extrabold tracking-[-0.04em] uppercase ${sizeClass} ${
+          light ? 'text-white' : 'text-[#111111]'
+        }`}
+      >
+        OLLUR
+      </span>
+      <span
+        className={`text-[9px] font-semibold tracking-[0.14em] uppercase mt-0.5 ${
+          light ? 'text-white/70' : 'text-[#57534E]'
+        }`}
+      >
+        one campus
+      </span>
+    </span>
   );
 }
-
-function LanguageFlag({ code }: { code: (typeof LANGUAGES)[number] }) {
-  if (code === 'PL') {
-    return (
-      <svg
-        viewBox="0 0 28 20"
-        className="w-[18px] h-[13px] rounded-[1px] shadow-[0_0_0_1px_rgba(0,0,0,0.1)] shrink-0"
-        aria-hidden="true"
-      >
-        <rect width="28" height="10" fill="#FFFFFF" />
-        <rect y="10" width="28" height="10" fill="#DC143C" />
-      </svg>
-    );
-  }
-  if (code === 'DE') {
-    return (
-      <svg
-        viewBox="0 0 28 20"
-        className="w-[18px] h-[13px] rounded-[1px] shadow-[0_0_0_1px_rgba(0,0,0,0.1)] shrink-0"
-        aria-hidden="true"
-      >
-        <rect width="28" height="6.67" fill="#000000" />
-        <rect y="6.67" width="28" height="6.67" fill="#DD0000" />
-        <rect y="13.34" width="28" height="6.66" fill="#FFCE00" />
-      </svg>
-    );
-  }
-  if (code === 'DA') {
-    return (
-      <svg
-        viewBox="0 0 28 20"
-        className="w-[18px] h-[13px] rounded-[1px] shadow-[0_0_0_1px_rgba(0,0,0,0.1)] shrink-0"
-        aria-hidden="true"
-      >
-        <rect width="28" height="20" fill="#C60C30" />
-        <rect x="8" width="3.5" height="20" fill="#FFFFFF" />
-        <rect y="8.25" width="28" height="3.5" fill="#FFFFFF" />
-      </svg>
-    );
-  }
-  if (code === 'ES') {
-    return (
-      <svg
-        viewBox="0 0 28 20"
-        className="w-[18px] h-[13px] rounded-[1px] shadow-[0_0_0_1px_rgba(0,0,0,0.1)] shrink-0"
-        aria-hidden="true"
-      >
-        <rect width="28" height="20" fill="#AA151B" />
-        <rect y="5" width="28" height="10" fill="#F1BF00" />
-      </svg>
-    );
-  }
-  // ENG — UK Union Jack
-  return (
-    <svg
-      viewBox="0 0 28 20"
-      className="w-[18px] h-[13px] rounded-[1px] shadow-[0_0_0_1px_rgba(0,0,0,0.1)] shrink-0"
-      aria-hidden="true"
-    >
-      <rect width="28" height="20" fill="#012169" />
-      <path d="M0 0 L28 20 M28 0 L0 20" stroke="#FFFFFF" strokeWidth="4" />
-      <path d="M0 0 L28 20 M28 0 L0 20" stroke="#C8102E" strokeWidth="2" />
-      <rect x="11.5" width="5" height="20" fill="#FFFFFF" />
-      <rect y="7.5" width="28" height="5" fill="#FFFFFF" />
-      <rect x="12.5" width="3" height="20" fill="#C8102E" />
-      <rect y="8.5" width="28" height="3" fill="#C8102E" />
-    </svg>
-  );
-}
-
-function BasecampLogo() {
-  return (
-    <svg
-      viewBox="0 0 180 62"
-      className="w-[126px] sm:w-[152px] lg:w-[162px] h-auto block"
-      role="img"
-      aria-label="Basecamp by Xior"
-    >
-      {/* Top wordmark: BASECAMP with stylized crossbar-free geometric A accents */}
-      <text
-        x="0"
-        y="24"
-        fill="#111111"
-        fontFamily="Inter, system-ui, sans-serif"
-        fontWeight="700"
-        fontSize="27"
-        letterSpacing="1.6"
-      >
-        BΛSECΛMP
-      </text>
-      {/* Signature crisp horizontal rule */}
-      <line x1="0" y1="30.5" x2="177" y2="30.5" stroke="#111111" strokeWidth="1.4" />
-      {/* Subtle right-offset "by" */}
-      <text
-        x="40"
-        y="46"
-        fill="#111111"
-        fontFamily="Inter, system-ui, sans-serif"
-        fontWeight="500"
-        fontSize="13.5"
-      >
-        by
-      </text>
-      {/* Serif XIOR wordmark */}
-      <text
-        x="67"
-        y="57"
-        fill="#111111"
-        fontFamily="Georgia, 'Times New Roman', serif"
-        fontWeight="400"
-        fontSize="31"
-        letterSpacing="1.2"
-      >
-        XIOR
-      </text>
-      {/* Red signature crescent/accent bar right over the I of XIOR */}
-      <path
-        d="M101 36.2 C104.5 34.4, 108.5 34.4, 112 36.2"
-        fill="none"
-        stroke="#bb1e07"
-        strokeWidth="2.8"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
-}
-
-const COUNTRY_GROUPS: Array<{ country: CountryKey; twoColDesktop?: boolean }> = [
-  { country: 'Denmark' },
-  { country: 'Sweden' },
-  { country: 'Poland', twoColDesktop: true },
-  { country: 'Germany' },
-];
 
 export function Navbar({
+  user,
   activePage,
   contactInfo,
   onNavigate,
@@ -214,469 +56,408 @@ export function Navbar({
   onOpenContact,
   onSelectProperty,
 }: NavbarProps) {
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [mobileAccOpen, setMobileAccOpen] = useState(false);
-  const [hotelMenuOpen, setHotelMenuOpen] = useState(false);
-  const [accMenuOpen, setAccMenuOpen] = useState(false);
-  const [langMenuOpen, setLangMenuOpen] = useState(false);
+  const [megaOpen, setMegaOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [mobileCorridorsOpen, setMobileCorridorsOpen] = useState(true);
+  const [stayMenuOpen, setStayMenuOpen] = useState(false);
   const [lang, setLang] = useState<(typeof LANGUAGES)[number]>('ENG');
+  const [langOpen, setLangOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
 
-  const headerRef = useRef<HTMLElement | null>(null);
-
-  const closeAllMenus = () => {
-    setHotelMenuOpen(false);
-    setAccMenuOpen(false);
-    setLangMenuOpen(false);
-  };
+  const navRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
+    const onScroll = () => setScrolled(window.scrollY > 12);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  useEffect(() => {
+    const onOutside = (e: MouseEvent) => {
+      if (navRef.current && !navRef.current.contains(e.target as Node)) {
+        setMegaOpen(false);
+        setLangOpen(false);
+        setStayMenuOpen(false);
+      }
+    };
+    const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        closeAllMenus();
-        setMenuOpen(false);
+        setMegaOpen(false);
+        setLangOpen(false);
+        setStayMenuOpen(false);
+        setMobileMenuOpen(false);
       }
     };
-    const handleClickOutside = (e: MouseEvent) => {
-      if (headerRef.current && !headerRef.current.contains(e.target as Node)) {
-        closeAllMenus();
-      }
-    };
-    document.addEventListener('keydown', handleKeyDown);
-    document.addEventListener('mousedown', handleClickOutside);
+    document.addEventListener('mousedown', onOutside);
+    document.addEventListener('keydown', onKey);
     return () => {
-      document.removeEventListener('keydown', handleKeyDown);
-      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('mousedown', onOutside);
+      document.removeEventListener('keydown', onKey);
     };
   }, []);
 
+  const handleSelectHub = (prop: Property) => {
+    setMegaOpen(false);
+    setMobileMenuOpen(false);
+    onSelectProperty(prop);
+  };
+
   return (
-    <>
-      {/* Dimmed backdrop behind hovering mega-menu */}
-      <div
-        aria-hidden="true"
-        onClick={closeAllMenus}
-        className={`hidden lg:block fixed inset-0 z-30 bg-black/20 backdrop-blur-[1px] transition-opacity duration-300 ${
-          accMenuOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
-        }`}
-      />
-
-      <header ref={headerRef} className="sticky top-0 z-40 bg-white/98 backdrop-blur-sm border-b border-black/[0.05]">
-        <div className="max-w-[1720px] mx-auto px-5 sm:px-8 lg:px-10">
-          {/* Desktop unified header: logo vertically centered on left, utility + nav stacked on right */}
-          <div className="py-3 lg:py-4 flex items-center justify-between gap-6">
-            {/* Brand Logo */}
-            <button
-              type="button"
-              onClick={() => {
-                closeAllMenus();
-                setMenuOpen(false);
-                onNavigate('home');
-              }}
-              className="shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#bb1e07] rounded cursor-pointer text-left py-0.5"
-            >
-              <BasecampLogo />
-            </button>
-
-            {/* Right Stack (Desktop) */}
-            <div className="hidden lg:flex flex-col items-end gap-2.5">
-              {/* Top Utility Strip */}
-              <div className="flex items-center justify-end gap-7 text-[13px] font-medium text-[#201F1F]">
-                {/* Hotel dropdown */}
-                <div className="relative">
-                  <button
-                    type="button"
-                    aria-expanded={hotelMenuOpen}
-                    onClick={() => {
-                      setHotelMenuOpen((v) => !v);
-                      setAccMenuOpen(false);
-                      setLangMenuOpen(false);
-                    }}
-                    className="inline-flex items-center gap-1 hover:text-[#bb1e07] transition-colors cursor-pointer"
-                  >
-                    Hotel
-                    <ChevronDown
-                      className={`w-3.5 h-3.5 transition-transform duration-200 ${hotelMenuOpen ? 'rotate-180' : ''}`}
-                    />
-                  </button>
-                  {hotelMenuOpen && (
-                    <div className="absolute right-0 mt-1.5 w-44 rounded-lg bg-white border border-[#D9D6D2] shadow-lg py-1.5 z-50">
-                      {HOTEL_PROPERTIES.map((h) => (
-                        <button
-                          key={h.code}
-                          type="button"
-                          onClick={() => {
-                            closeAllMenus();
-                            onSelectProperty(h);
-                          }}
-                          className="w-full text-left px-3.5 py-1.5 text-xs text-[#201F1F] hover:bg-[#F6F5F1] cursor-pointer"
-                        >
-                          {h.name}
-                        </button>
-                      ))}
-                    </div>
-                  )}
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    closeAllMenus();
-                    onOpenPortal();
-                  }}
-                  className="hover:text-[#bb1e07] transition-colors cursor-pointer"
-                >
-                  My Basecamp
-                </button>
-
-                {/* Language selector */}
-                <div className="relative">
-                  <button
-                    type="button"
-                    aria-expanded={langMenuOpen}
-                    onClick={() => {
-                      setLangMenuOpen((v) => !v);
-                      setHotelMenuOpen(false);
-                      setAccMenuOpen(false);
-                    }}
-                    className="inline-flex items-center gap-2 hover:text-[#bb1e07] transition-colors cursor-pointer"
-                  >
-                    <LanguageFlag code={lang} />
-                    <span>{lang}</span>
-                    <ChevronDown
-                      className={`w-3.5 h-3.5 transition-transform duration-200 ${langMenuOpen ? 'rotate-180' : ''}`}
-                    />
-                  </button>
-                  {langMenuOpen && (
-                    <div className="absolute right-0 mt-1.5 w-28 rounded-lg bg-white border border-[#D9D6D2] shadow-lg py-1.5 z-50">
-                      {LANGUAGES.map((code) => (
-                        <button
-                          key={code}
-                          type="button"
-                          onClick={() => {
-                            setLang(code);
-                            setLangMenuOpen(false);
-                          }}
-                          className={`w-full flex items-center gap-2 px-3 py-1.5 text-xs hover:bg-[#F6F5F1] cursor-pointer ${
-                            lang === code ? 'font-bold text-[#bb1e07]' : 'text-[#201F1F]'
-                          }`}
-                        >
-                          <LanguageFlag code={code} />
-                          <span>{code}</span>
-                        </button>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              </div>
-
-              {/* Primary Nav Row */}
-              <nav aria-label="Primary navigation" className="flex items-center gap-8 xl:gap-10">
-                <button
-                  type="button"
-                  aria-expanded={accMenuOpen}
-                  aria-controls="student-accommodation-mega-menu"
-                  onClick={() => {
-                    setAccMenuOpen((v) => !v);
-                    setHotelMenuOpen(false);
-                    setLangMenuOpen(false);
-                  }}
-                  className={`inline-flex items-center gap-1.5 text-[16px] xl:text-[17px] font-semibold transition-colors whitespace-nowrap cursor-pointer ${
-                    accMenuOpen ? 'text-[#bb1e07]' : 'text-[#111111] hover:text-[#bb1e07]'
-                  }`}
-                >
-                  Student Accommodation
-                  <ChevronDown
-                    className={`w-4 h-4 transition-transform duration-300 ${
-                      accMenuOpen ? 'rotate-180 text-[#bb1e07]' : ''
-                    }`}
-                  />
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    closeAllMenus();
-                    onNavigate('about');
-                  }}
-                  className={`text-[16px] xl:text-[17px] font-semibold transition-colors whitespace-nowrap cursor-pointer ${
-                    activePage === 'about'
-                      ? 'text-[#bb1e07]'
-                      : 'text-[#111111] hover:text-[#bb1e07]'
-                  }`}
-                >
-                  About
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    closeAllMenus();
-                    onNavigate('home', 'faqs');
-                  }}
-                  className="text-[16px] xl:text-[17px] font-semibold text-[#111111] hover:text-[#bb1e07] transition-colors whitespace-nowrap cursor-pointer"
-                >
-                  FAQs
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    closeAllMenus();
-                    onOpenContact();
-                  }}
-                  className="text-[16px] xl:text-[17px] font-semibold text-[#111111] hover:text-[#bb1e07] transition-colors whitespace-nowrap cursor-pointer"
-                >
-                  Contact
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    closeAllMenus();
-                    onOpenBooking();
-                  }}
-                  className="inline-flex items-center justify-center px-8 py-3.5 rounded-full bg-[#bb1e07] hover:bg-[#941705] text-white text-[13px] font-bold uppercase tracking-[0.06em] transition-colors whitespace-nowrap cursor-pointer"
-                >
-                  Book Now
-                </button>
-              </nav>
-            </div>
-
-            {/* Mobile Controls */}
-            <div className="flex lg:hidden items-center gap-2.5">
-              <button
-                type="button"
-                onClick={() => {
-                  setMenuOpen(false);
-                  onOpenBooking();
-                }}
-                className="px-4 py-2.5 rounded-full bg-[#bb1e07] hover:bg-[#941705] text-white text-[11px] font-bold uppercase tracking-[0.06em] whitespace-nowrap cursor-pointer"
-              >
-                Book Now
-              </button>
-              <button
-                type="button"
-                aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-                aria-expanded={menuOpen}
-                onClick={() => setMenuOpen((prev) => !prev)}
-                className="p-2 rounded-lg text-[#201F1F] hover:bg-[#F6F5F1] cursor-pointer"
-              >
-                {menuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-              </button>
-            </div>
-          </div>
-
-          {/* Location page contact strip inside header (matches live blueprint) */}
+    <header
+      ref={navRef}
+      className={`sticky top-0 z-40 bg-white transition-shadow duration-200 ${
+        scrolled || megaOpen ? 'shadow-[0_4px_24px_rgba(0,0,0,0.06)]' : 'border-b border-[#EFEEEA]'
+      }`}
+    >
+      {/* Top utility strip — exact Basecamp blueprint */}
+      <div className="hidden lg:block max-w-[1720px] mx-auto px-8 xl:px-12 pt-2.5">
+        <div className="flex items-center justify-end gap-5 text-[11px] font-medium text-[#3F3C39]">
           {contactInfo && (
-            <div className="hidden lg:flex items-center justify-end gap-7 pb-3 -mt-1 text-[13.5px] font-medium text-[#111111]">
+            <>
               <a
                 href={`tel:${contactInfo.phone.replace(/\s+/g, '')}`}
-                className="inline-flex items-center gap-2 underline underline-offset-4 decoration-[#111111]/40 hover:text-[#bb1e07] transition-colors"
+                className="inline-flex items-center gap-1.5 hover:text-[#bb1e07] transition-colors"
               >
-                <Phone className="w-3.5 h-3.5" />
+                <Phone className="w-3 h-3" />
                 {contactInfo.phone}
               </a>
               <a
                 href={`mailto:${contactInfo.email}`}
-                className="inline-flex items-center gap-2 underline underline-offset-4 decoration-[#111111]/40 hover:text-[#bb1e07] transition-colors"
+                className="inline-flex items-center gap-1.5 hover:text-[#bb1e07] transition-colors"
               >
-                <Mail className="w-3.5 h-3.5" />
+                <Mail className="w-3 h-3" />
                 {contactInfo.email}
               </a>
-            </div>
+              <span className="h-3 w-px bg-[#D9D6D2]" aria-hidden="true" />
+            </>
           )}
-        </div>
 
-
-        {/* Full-Width Slide-Down Mega-Menu (Desktop — hovering below header) */}
-        <div
-          id="student-accommodation-mega-menu"
-          role="region"
-          aria-label="Student Accommodation Locations"
-          className={`hidden lg:grid absolute left-0 right-0 top-full z-50 transition-[grid-template-rows,opacity,transform] duration-300 ease-out origin-top ${
-            accMenuOpen
-              ? 'grid-rows-[1fr] opacity-100 translate-y-0 pointer-events-auto'
-              : 'grid-rows-[0fr] opacity-0 -translate-y-2 pointer-events-none'
-          }`}
-        >
-          <div className="overflow-hidden">
-            <div className="bg-white border-t border-[#EFEEEA] shadow-[0_24px_48px_rgba(0,0,0,0.12)] max-h-[calc(100dvh-110px)] overflow-y-auto">
-              <div className="max-w-[1720px] mx-auto px-5 sm:px-8 lg:px-10 py-8 lg:py-10">
-                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,2fr)_minmax(0,1fr)] gap-7 xl:gap-8 items-start">
-                  {COUNTRY_GROUPS.map(({ country, twoColDesktop }) => {
-                    const properties = STUDENT_PROPERTIES.filter((p) => p.country === country);
-                    return (
-                      <div key={country} className="min-w-0">
-                        <div className="flex items-center gap-2.5 mb-3.5">
-                          <CountryFlag country={country} />
-                          <h3 className="font-display text-[22px] font-bold tracking-[-0.02em] text-[#111111] leading-none">
-                            {country}
-                          </h3>
-                        </div>
-
-                        <div
-                          className={`grid gap-3 ${
-                            twoColDesktop ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-1'
-                          }`}
-                        >
-                          {properties.map((prop) => (
-                            <button
-                              key={prop.code}
-                              type="button"
-                              onClick={() => {
-                                closeAllMenus();
-                                onSelectProperty(prop);
-                              }}
-                              className="group w-full min-h-[72px] rounded-xl bg-[#F0EFEA] hover:bg-[#B7FFBF]/50 border border-transparent hover:border-black/15 px-3.5 py-2.5 flex items-center gap-3.5 text-left transition-all duration-150 cursor-pointer"
-                            >
-                              <div className="w-[74px] h-[50px] shrink-0 flex items-end justify-center group-hover:scale-105 transition-transform duration-150">
-                                <BuildingSketch code={prop.code} name={prop.name} />
-                              </div>
-                              <span className="font-display text-[13.5px] font-semibold text-[#111111] leading-snug">
-                                {prop.name}
-                              </span>
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Mobile / Tablet Slide-Down Navigation Drawer */}
-        <div
-          className={`lg:hidden grid transition-[grid-template-rows,opacity] duration-300 ease-out border-t border-[#EFEEEA] bg-white ${
-            menuOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0 pointer-events-none'
-          }`}
-        >
-          <div className="overflow-hidden">
-            <div className="px-4 py-4 space-y-1 max-h-[calc(100dvh-64px)] overflow-y-auto">
-              {/* Mobile Student Accommodation Accordion */}
-              <button
-                type="button"
-                aria-expanded={mobileAccOpen}
-                onClick={() => setMobileAccOpen((v) => !v)}
-                className="w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-semibold text-[#201F1F] hover:bg-[#F6F5F1] cursor-pointer"
-              >
-                <span>Student Accommodation</span>
-                <ChevronDown
-                  className={`w-4 h-4 transition-transform duration-200 ${
-                    mobileAccOpen ? 'rotate-180 text-[#bb1e07]' : ''
-                  }`}
-                />
-              </button>
-
-              <div
-                className={`grid transition-[grid-template-rows,opacity] duration-300 ease-out ${
-                  mobileAccOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
-                }`}
-              >
-                <div className="overflow-hidden">
-                  <div className="px-2 pt-1 pb-3 space-y-5">
-                    {COUNTRY_GROUPS.map(({ country }) => {
-                      const properties = STUDENT_PROPERTIES.filter((p) => p.country === country);
-                      return (
-                        <div key={country}>
-                          <div className="flex items-center gap-2 mb-2 px-1">
-                            <CountryFlag country={country} />
-                            <h4 className="font-display text-sm font-bold text-[#111111]">
-                              {country}
-                            </h4>
-                          </div>
-                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                            {properties.map((prop) => (
-                              <button
-                                key={prop.code}
-                                type="button"
-                                onClick={() => {
-                                  setMenuOpen(false);
-                                  setMobileAccOpen(false);
-                                  onSelectProperty(prop);
-                                }}
-                                className="w-full rounded-xl bg-[#F0EFEA] hover:bg-[#B7FFBF]/45 px-3 py-2 flex items-center gap-3 text-left transition-colors cursor-pointer"
-                              >
-                                <div className="w-14 h-9 shrink-0 flex items-end justify-center">
-                                  <BuildingSketch code={prop.code} name={prop.name} />
-                                </div>
-                                <span className="font-display text-xs font-semibold text-[#111111] leading-snug">
-                                  {prop.name}
-                                </span>
-                              </button>
-                            ))}
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setMenuOpen(false);
-                  onNavigate('about');
-                }}
-                className={`block w-full text-left px-3 py-2.5 rounded-lg text-sm font-semibold hover:bg-[#F6F5F1] cursor-pointer ${
-                  activePage === 'about' ? 'text-[#bb1e07]' : 'text-[#201F1F]'
-                }`}
-              >
-                About
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setMenuOpen(false);
-                  onNavigate('home', 'faqs');
-                }}
-                className="block w-full text-left px-3 py-2.5 rounded-lg text-sm font-semibold text-[#201F1F] hover:bg-[#F6F5F1] cursor-pointer"
-              >
-                FAQs
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setMenuOpen(false);
-                  onOpenContact();
-                }}
-                className="block w-full text-left px-3 py-2.5 rounded-lg text-sm font-semibold text-[#201F1F] hover:bg-[#F6F5F1] cursor-pointer"
-              >
-                Contact
-              </button>
-
-              <div className="border-t border-[#EFEEEA] pt-3 mt-2 flex flex-wrap items-center justify-between gap-2 px-3">
+          {/* Stay type dropdown ("Hotel ▾" slot) */}
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => {
+                setStayMenuOpen((v) => !v);
+                setLangOpen(false);
+              }}
+              className="inline-flex items-center gap-1 hover:text-[#bb1e07] transition-colors cursor-pointer"
+            >
+              Flex Night
+              <ChevronDown className="w-3 h-3" />
+            </button>
+            {stayMenuOpen && (
+              <div className="absolute right-0 mt-2 w-44 rounded-xl bg-white border border-[#D9D6D2] shadow-lg py-1.5 z-50 text-xs">
                 <button
                   type="button"
                   onClick={() => {
-                    setMenuOpen(false);
-                    onOpenPortal();
+                    setStayMenuOpen(false);
+                    onNavigate('home', 'stay-types');
                   }}
-                  className="text-sm font-semibold text-[#bb1e07] hover:underline cursor-pointer"
+                  className="w-full text-left px-3.5 py-2 hover:bg-[#F6F5F1] cursor-pointer"
                 >
-                  My Basecamp
+                  Builder Pod
                 </button>
-                <div className="flex items-center gap-1.5">
-                  {LANGUAGES.map((code) => (
-                    <button
-                      key={code}
-                      type="button"
-                      onClick={() => setLang(code)}
-                      className={`px-2 py-1 rounded text-[11px] font-semibold cursor-pointer ${
-                        lang === code
-                          ? 'bg-[#111111] text-white'
-                          : 'bg-[#F6F5F1] text-[#57534E]'
-                      }`}
-                    >
-                      {code}
-                    </button>
-                  ))}
-                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setStayMenuOpen(false);
+                    onNavigate('home', 'stay-types');
+                  }}
+                  className="w-full text-left px-3.5 py-2 hover:bg-[#F6F5F1] cursor-pointer"
+                >
+                  Micro-Pass ($0.80/day)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setStayMenuOpen(false);
+                    onNavigate('home', 'stay-types');
+                  }}
+                  className="w-full text-left px-3.5 py-2 hover:bg-[#F6F5F1] cursor-pointer"
+                >
+                  Flex Night
+                </button>
               </div>
-            </div>
+            )}
+          </div>
+
+          <button
+            type="button"
+            onClick={onOpenPortal}
+            className="hover:text-[#bb1e07] transition-colors cursor-pointer"
+          >
+            {user ? 'My Ollur' : 'My Ollur'}
+          </button>
+
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => {
+                setLangOpen((v) => !v);
+                setStayMenuOpen(false);
+              }}
+              className="inline-flex items-center gap-1 font-semibold hover:text-[#bb1e07] transition-colors cursor-pointer"
+            >
+              {lang}
+              <ChevronDown className="w-3 h-3" />
+            </button>
+            {langOpen && (
+              <div className="absolute right-0 mt-2 w-24 rounded-xl bg-white border border-[#D9D6D2] shadow-lg py-1 z-50 text-xs">
+                {LANGUAGES.map((code) => (
+                  <button
+                    key={code}
+                    type="button"
+                    onClick={() => {
+                      setLang(code);
+                      setLangOpen(false);
+                    }}
+                    className={`w-full text-left px-3 py-1.5 hover:bg-[#F6F5F1] cursor-pointer ${
+                      lang === code ? 'font-bold text-[#bb1e07]' : 'text-[#201F1F]'
+                    }`}
+                  >
+                    {code}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
         </div>
-      </header>
-    </>
+      </div>
+
+      {/* Main Navigation Row */}
+      <div className="max-w-[1720px] mx-auto px-5 sm:px-8 xl:px-12 h-16 lg:h-[58px] flex items-center justify-between gap-4">
+        <button
+          type="button"
+          onClick={() => {
+            setMegaOpen(false);
+            onNavigate('home');
+          }}
+          className="cursor-pointer shrink-0"
+          aria-label="Ollur home"
+        >
+          <OllurLogo />
+        </button>
+
+        {/* Desktop Nav */}
+        <nav className="hidden lg:flex items-center gap-7 text-[13px] font-semibold text-[#111111]">
+          <button
+            type="button"
+            aria-expanded={megaOpen}
+            onClick={() => setMegaOpen((v) => !v)}
+            className={`inline-flex items-center gap-1 transition-colors cursor-pointer ${
+              megaOpen ? 'text-[#bb1e07]' : 'hover:text-[#bb1e07]'
+            }`}
+          >
+            Outposts
+            <ChevronDown
+              className={`w-3.5 h-3.5 transition-transform duration-200 ${
+                megaOpen ? 'rotate-180' : ''
+              }`}
+            />
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setMegaOpen(false);
+              onNavigate('about');
+            }}
+            className={`transition-colors cursor-pointer ${
+              activePage === 'about' ? 'text-[#bb1e07]' : 'hover:text-[#bb1e07]'
+            }`}
+          >
+            About
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setMegaOpen(false);
+              onNavigate('home', 'faqs');
+            }}
+            className="hover:text-[#bb1e07] transition-colors cursor-pointer"
+          >
+            FAQs
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setMegaOpen(false);
+              onOpenContact();
+            }}
+            className="hover:text-[#bb1e07] transition-colors cursor-pointer"
+          >
+            Contact
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setMegaOpen(false);
+              onOpenBooking();
+            }}
+            className="px-6 py-2.5 rounded-full bg-[#bb1e07] hover:bg-[#941705] text-white text-[11px] font-bold uppercase tracking-[0.08em] transition-colors cursor-pointer"
+          >
+            Book Now
+          </button>
+        </nav>
+
+        {/* Mobile Actions */}
+        <div className="flex lg:hidden items-center gap-2">
+          <button
+            type="button"
+            onClick={onOpenBooking}
+            className="px-4 py-2 rounded-full bg-[#bb1e07] text-white text-[11px] font-bold uppercase tracking-[0.06em] cursor-pointer"
+          >
+            Book Now
+          </button>
+          <button
+            type="button"
+            aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
+            onClick={() => setMobileMenuOpen((v) => !v)}
+            className="p-2 rounded-lg text-[#111111] hover:bg-[#EFEEEA] cursor-pointer"
+          >
+            {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+          </button>
+        </div>
+      </div>
+
+      {/* Slide-down Mega Menu matching Basecamp blueprint */}
+      <div
+        className={`hidden lg:block absolute left-0 right-0 top-full bg-white border-t border-[#EFEEEA] shadow-[0_24px_48px_rgba(0,0,0,0.12)] transition-all duration-300 ease-out origin-top overflow-hidden ${
+          megaOpen
+            ? 'opacity-100 translate-y-0 pointer-events-auto max-h-[75vh]'
+            : 'opacity-0 -translate-y-2 pointer-events-none max-h-0'
+        }`}
+      >
+        <div className="max-w-[1720px] mx-auto px-8 xl:px-12 py-8 overflow-y-auto max-h-[72vh]">
+          <div className="grid grid-cols-3 xl:grid-cols-6 gap-6">
+            {CORRIDOR_META.map((corridor) => {
+              const hubs = STUDENT_PROPERTIES.filter((p) => p.country === corridor.id);
+              return (
+                <div key={corridor.id} className="space-y-3">
+                  <div className="flex items-center gap-2 pb-1">
+                    <span
+                      className="w-3 h-3 rounded-sm shrink-0"
+                      style={{ backgroundColor: corridor.color }}
+                    />
+                    <h3 className="font-display text-sm font-bold text-[#111111] leading-tight">
+                      {corridor.id === 'North Africa & Gateways' ? 'North Africa & Gateways' : corridor.id}
+                    </h3>
+                  </div>
+                  <div className="space-y-2.5">
+                    {hubs.map((prop) => (
+                      <button
+                        key={prop.code}
+                        type="button"
+                        onClick={() => handleSelectHub(prop)}
+                        className="w-full flex items-center gap-3 p-2 rounded-lg bg-[#EFEEEA] hover:bg-[#B7FFBF]/60 transition-colors text-left cursor-pointer group"
+                      >
+                        <div className="w-12 h-10 shrink-0">
+                          <BuildingSketch code={prop.code} name={prop.name} />
+                        </div>
+                        <span className="font-display text-xs font-bold text-[#111111] group-hover:text-[#bb1e07] leading-tight">
+                          {prop.name}
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+
+      {/* Mobile Drawer */}
+      {mobileMenuOpen && (
+        <div className="lg:hidden bg-white border-t border-[#EFEEEA] max-h-[82vh] overflow-y-auto px-5 py-5 space-y-4">
+          <button
+            type="button"
+            onClick={() => setMobileCorridorsOpen((v) => !v)}
+            className="w-full flex items-center justify-between text-base font-bold text-[#111111] cursor-pointer"
+          >
+            Outposts (6 corridors)
+            <ChevronDown
+              className={`w-4 h-4 transition-transform ${mobileCorridorsOpen ? 'rotate-180' : ''}`}
+            />
+          </button>
+          {mobileCorridorsOpen && (
+            <div className="space-y-4 pl-2">
+              {CORRIDOR_META.map((corridor) => {
+                const hubs = STUDENT_PROPERTIES.filter((p) => p.country === corridor.id);
+                return (
+                  <div key={corridor.id}>
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-[#57534E] mb-1.5 flex items-center gap-1.5">
+                      <span
+                        className="w-2 h-2 rounded-full"
+                        style={{ backgroundColor: corridor.color }}
+                      />
+                      {corridor.id}
+                    </p>
+                    <div className="grid grid-cols-2 gap-1.5">
+                      {hubs.map((p) => (
+                        <button
+                          key={p.code}
+                          type="button"
+                          onClick={() => handleSelectHub(p)}
+                          className="text-left text-xs font-semibold px-2.5 py-2 rounded-lg bg-[#F6F5F1] text-[#111111] cursor-pointer"
+                        >
+                          {p.name}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+
+          <div className="border-t border-[#EFEEEA] pt-4 flex flex-col gap-3 text-base font-semibold text-[#111111]">
+            <button
+              type="button"
+              onClick={() => {
+                setMobileMenuOpen(false);
+                onNavigate('about');
+              }}
+              className="text-left cursor-pointer"
+            >
+              About
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setMobileMenuOpen(false);
+                onNavigate('home', 'faqs');
+              }}
+              className="text-left cursor-pointer"
+            >
+              FAQs
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setMobileMenuOpen(false);
+                onOpenContact();
+              }}
+              className="text-left cursor-pointer"
+            >
+              Book a Tour / Contact
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setMobileMenuOpen(false);
+                onOpenPortal();
+              }}
+              className="text-left cursor-pointer text-[#bb1e07]"
+            >
+              My Ollur
+            </button>
+          </div>
+        </div>
+      )}
+    </header>
   );
 }

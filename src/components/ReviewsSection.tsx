@@ -12,7 +12,7 @@ import {
   setDoc,
 } from 'firebase/firestore';
 import { ChevronLeft, ChevronRight, Loader2, Plus, Star, Trash2, X } from 'lucide-react';
-import { ALL_PROPERTIES, INITIAL_REVIEWS } from '../data/properties';
+import { ALL_PROPERTIES, SEED_REVIEWS } from '../data/properties';
 import {
   db,
   generateDocId,
@@ -44,10 +44,10 @@ export function ReviewsSection({ user }: ReviewsSectionProps) {
   const [errorMsg, setErrorMsg] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
 
-  const [locationCode, setLocationCode] = useState<PropertyCode>('KRK');
+  const [locationCode, setLocationCode] = useState<PropertyCode>('KLA');
   const [rating, setRating] = useState(5);
   const [language, setLanguage] = useState<LanguageCode>('en');
-  const [stayPeriod, setStayPeriod] = useState('December 2026');
+  const [stayPeriod, setStayPeriod] = useState('January 2026');
   const [comment, setComment] = useState('');
 
   const trackRef = useRef<HTMLDivElement | null>(null);
@@ -56,31 +56,28 @@ export function ReviewsSection({ user }: ReviewsSectionProps) {
     let active = true;
     async function loadReviews() {
       try {
-        const q = query(
-          collection(db, 'reviews'),
-          orderBy('createdAt', 'desc'),
-          limit(30)
-        );
+        const q = query(collection(db, 'reviews'), orderBy('createdAt', 'desc'), limit(30));
         const snap = await getDocs(q);
         if (!active) return;
-        const rows: ReviewItem[] = snap.docs.map((d) => {
-          const data = d.data();
-          return {
-            id: d.id,
-            userId: data.userId,
-            authorName: data.authorName,
-            locationCode: data.locationCode,
-            locationName: data.locationName,
-            rating: data.rating,
-            language: data.language,
-            stayPeriod: data.stayPeriod,
-            comment: data.comment,
-            isCommunity: true,
-            createdAt: data.createdAt || null,
-            updatedAt: data.updatedAt || null,
-          };
-        });
-        setCommunityReviews(rows);
+        setCommunityReviews(
+          snap.docs.map((d) => {
+            const data = d.data();
+            return {
+              id: d.id,
+              userId: data.userId,
+              authorName: data.authorName,
+              locationCode: data.locationCode,
+              locationName: data.locationName,
+              rating: data.rating,
+              language: data.language,
+              stayPeriod: data.stayPeriod,
+              comment: data.comment,
+              isCommunity: true,
+              createdAt: data.createdAt || null,
+              updatedAt: data.updatedAt || null,
+            };
+          })
+        );
       } catch (error) {
         handleFirestoreError(error, OperationType.LIST, 'reviews');
       }
@@ -91,7 +88,7 @@ export function ReviewsSection({ user }: ReviewsSectionProps) {
     };
   }, []);
 
-  const allReviews = [...communityReviews, ...INITIAL_REVIEWS];
+  const allReviews = [...communityReviews, ...SEED_REVIEWS];
 
   const scrollTrack = (dir: 'prev' | 'next') => {
     const el = trackRef.current;
@@ -107,7 +104,7 @@ export function ReviewsSection({ user }: ReviewsSectionProps) {
       try {
         await signInWithGoogle();
       } catch {
-        setErrorMsg('Please sign in with Google to share a resident review.');
+        setErrorMsg('Please sign in with Google to share a review.');
         return;
       }
     }
@@ -117,20 +114,12 @@ export function ReviewsSection({ user }: ReviewsSectionProps) {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!user) return;
-    setErrorMsg('');
-    setSuccessMsg('');
-
     const trimmedComment = comment.trim();
     const trimmedPeriod = stayPeriod.trim();
-    if (trimmedComment.length < 8 || trimmedComment.length > 800) {
-      setErrorMsg('Review must be between 8 and 800 characters.');
+    if (trimmedComment.length < 8) {
+      setErrorMsg('Review must be at least 8 characters.');
       return;
     }
-    if (trimmedPeriod.length < 2 || trimmedPeriod.length > 40) {
-      setErrorMsg('Please enter a valid date or stay period.');
-      return;
-    }
-
     const prop = ALL_PROPERTIES.find((p) => p.code === locationCode) || ALL_PROPERTIES[0];
     const authorName = (user.displayName || user.email?.split('@')[0] || 'Resident').slice(0, 80);
     const id = generateDocId('rev');
@@ -149,7 +138,6 @@ export function ReviewsSection({ user }: ReviewsSectionProps) {
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp(),
       });
-
       setCommunityReviews((prev) => [
         {
           id,
@@ -169,7 +157,7 @@ export function ReviewsSection({ user }: ReviewsSectionProps) {
       setFormOpen(false);
       setSuccessMsg('Thank you — your review is now live.');
     } catch (error) {
-      setErrorMsg('Could not publish review. Please verify your email and try again.');
+      setErrorMsg('Could not publish review. Please try again.');
       handleFirestoreError(error, OperationType.CREATE, `reviews/${id}`);
     } finally {
       setSubmitting(false);
@@ -177,7 +165,7 @@ export function ReviewsSection({ user }: ReviewsSectionProps) {
   };
 
   const handleDelete = async (review: ReviewItem) => {
-    if (!user || !review.isCommunity) return;
+    if (!user || !review.userId) return;
     try {
       await deleteDoc(doc(db, 'reviews', review.id));
       setCommunityReviews((prev) => prev.filter((r) => r.id !== review.id));
@@ -188,14 +176,13 @@ export function ReviewsSection({ user }: ReviewsSectionProps) {
 
   return (
     <section id="reviews" className="bg-white py-16 sm:py-24">
-      <div className="max-w-[1720px] mx-auto px-5 sm:px-8 lg:px-10">
-        {/* Dual-Column Eyebrow Rule matching screenshot */}
+      <div className="max-w-[1720px] mx-auto px-5 sm:px-8 xl:px-12">
         <div className="border-t border-[#111111]/40 pt-4 mb-10 flex flex-wrap items-center justify-between sm:grid sm:grid-cols-2 gap-x-4 gap-y-1 text-[11px] sm:text-[12px] font-bold uppercase tracking-[0.12em] text-[#201F1F]">
           <div className="flex items-center gap-2">
             <span className="w-1.5 h-1.5 rounded-full bg-[#111111]" aria-hidden="true" />
             <span>Testimonials</span>
           </div>
-          <div className="text-left sm:pl-6">Why students love Basecamp by Xior</div>
+          <div className="text-left sm:pl-6">Why builders love Ollur</div>
         </div>
 
         <div className="flex flex-wrap items-end justify-between gap-4 mb-10">
@@ -225,21 +212,14 @@ export function ReviewsSection({ user }: ReviewsSectionProps) {
           >
             <div className="flex items-center justify-between">
               <h3 className="font-display text-lg font-bold text-[#111111]">
-                Share your Basecamp experience
+                Share your Ollur experience
               </h3>
-              <button
-                type="button"
-                aria-label="Close review form"
-                onClick={() => setFormOpen(false)}
-                className="p-1.5 rounded-lg hover:bg-white cursor-pointer"
-              >
+              <button type="button" onClick={() => setFormOpen(false)} className="p-1.5 rounded-lg hover:bg-white cursor-pointer">
                 <X className="w-4 h-4" />
               </button>
             </div>
             {errorMsg && (
-              <p className="text-sm text-[#bb1e07] bg-[#bb1e07]/10 px-3 py-2 rounded-lg">
-                {errorMsg}
-              </p>
+              <p className="text-sm text-[#bb1e07] bg-[#bb1e07]/10 px-3 py-2 rounded-lg">{errorMsg}</p>
             )}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <select
@@ -249,7 +229,7 @@ export function ReviewsSection({ user }: ReviewsSectionProps) {
               >
                 {ALL_PROPERTIES.map((p) => (
                   <option key={p.code} value={p.code}>
-                    {p.name} ({p.country})
+                    {p.name} ({p.countryName})
                   </option>
                 ))}
               </select>
@@ -259,34 +239,24 @@ export function ReviewsSection({ user }: ReviewsSectionProps) {
                 className="h-10 px-3 rounded-lg border border-[#D9D6D2] bg-white text-sm"
               >
                 <option value="en">English</option>
-                <option value="pl">Polski</option>
-                <option value="es">Español</option>
-                <option value="de">Deutsch</option>
-                <option value="da">Dansk</option>
+                <option value="fr">Français</option>
+                <option value="sw">Kiswahili</option>
+                <option value="ar">العربية</option>
+                <option value="pt">Português</option>
               </select>
               <input
                 type="text"
                 maxLength={40}
                 value={stayPeriod}
                 onChange={(e) => setStayPeriod(e.target.value)}
-                placeholder="Stay date (e.g. Dec 2026)"
+                placeholder="Stay date"
                 className="h-10 px-3 rounded-lg border border-[#D9D6D2] bg-white text-sm"
               />
             </div>
             <div className="flex items-center gap-1">
               {[1, 2, 3, 4, 5].map((star) => (
-                <button
-                  key={star}
-                  type="button"
-                  aria-label={`Rate ${star} stars`}
-                  onClick={() => setRating(star)}
-                  className="p-1 cursor-pointer"
-                >
-                  <Star
-                    className={`w-5 h-5 ${
-                      star <= rating ? 'fill-[#F59E0B] text-[#F59E0B]' : 'text-[#D9D6D2]'
-                    }`}
-                  />
+                <button key={star} type="button" onClick={() => setRating(star)} className="p-1 cursor-pointer">
+                  <Star className={`w-5 h-5 ${star <= rating ? 'fill-[#F59E0B] text-[#F59E0B]' : 'text-[#D9D6D2]'}`} />
                 </button>
               ))}
             </div>
@@ -301,18 +271,10 @@ export function ReviewsSection({ user }: ReviewsSectionProps) {
               className="w-full px-3 py-2 rounded-lg border border-[#D9D6D2] bg-white text-sm"
             />
             <div className="flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setFormOpen(false)}
-                className="px-4 py-2 rounded-full border border-[#D9D6D2] bg-white text-xs font-semibold cursor-pointer"
-              >
+              <button type="button" onClick={() => setFormOpen(false)} className="px-4 py-2 rounded-full border border-[#D9D6D2] bg-white text-xs font-semibold cursor-pointer">
                 Cancel
               </button>
-              <button
-                type="submit"
-                disabled={submitting}
-                className="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-[#bb1e07] text-white text-xs font-semibold hover:bg-[#941705] cursor-pointer"
-              >
+              <button type="submit" disabled={submitting} className="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-[#bb1e07] text-white text-xs font-semibold hover:bg-[#941705] cursor-pointer">
                 {submitting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                 Publish review
               </button>
@@ -320,7 +282,6 @@ export function ReviewsSection({ user }: ReviewsSectionProps) {
           </form>
         )}
 
-        {/* Horizontal 5-Card Google Review Carousel */}
         <div className="relative">
           <button
             type="button"
@@ -331,18 +292,12 @@ export function ReviewsSection({ user }: ReviewsSectionProps) {
             <ChevronLeft className="w-4 h-4 text-[#57534E]" />
           </button>
 
-          <div
-            ref={trackRef}
-            className="flex gap-4 overflow-x-auto no-scrollbar snap-x snap-mandatory pb-2"
-          >
+          <div ref={trackRef} className="flex gap-4 overflow-x-auto no-scrollbar snap-x snap-mandatory pb-2">
             {allReviews.map((rev, idx) => {
               const avatarBg = AVATAR_COLORS[idx % AVATAR_COLORS.length];
-              const initial = rev.authorName.trim().charAt(0).toUpperCase() || 'B';
+              const initial = rev.authorName.trim().charAt(0).toUpperCase() || 'O';
               const isExpanded = expandedId === rev.id;
-              const canDelete =
-                rev.isCommunity &&
-                user &&
-                (rev.userId === user.uid || isAdminEmail(user.email));
+              const canDelete = Boolean(rev.userId) && user && (rev.userId === user.uid || isAdminEmail(user.email));
 
               return (
                 <article
@@ -352,60 +307,33 @@ export function ReviewsSection({ user }: ReviewsSectionProps) {
                 >
                   <div className="flex items-start justify-between gap-2 mb-3">
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <span
-                        className={`w-8 h-8 rounded-full ${avatarBg} text-white text-xs font-bold flex items-center justify-center shrink-0`}
-                      >
+                      <span className={`w-8 h-8 rounded-full ${avatarBg} text-white text-xs font-bold flex items-center justify-center shrink-0`}>
                         {initial}
                       </span>
                       <div className="min-w-0">
-                        <h3 className="text-[12px] font-bold text-[#111111] truncate">
-                          {rev.authorName}
-                        </h3>
-                        <p className="text-[10px] text-[#78716C] truncate">
-                          {rev.stayPeriod}
-                        </p>
+                        <h3 className="text-[12px] font-bold text-[#111111] truncate">{rev.authorName}</h3>
+                        <p className="text-[10px] text-[#78716C] truncate">{rev.stayPeriod}</p>
                       </div>
                     </div>
-
-                    <div className="flex items-center gap-1 shrink-0">
-                      {canDelete && (
-                        <button
-                          type="button"
-                          aria-label="Delete review"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleDelete(rev);
-                          }}
-                          className="p-1 text-[#78716C] hover:text-[#bb1e07] cursor-pointer"
-                        >
-                          <Trash2 className="w-3 h-3" />
-                        </button>
-                      )}
-                      <span
-                        aria-label="Google review"
-                        className="font-display font-extrabold text-sm leading-none text-[#4285F4]"
+                    {canDelete && (
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleDelete(rev);
+                        }}
+                        className="p-1 text-[#78716C] hover:text-[#bb1e07] cursor-pointer"
                       >
-                        G
-                      </span>
-                    </div>
+                        <Trash2 className="w-3 h-3" />
+                      </button>
+                    )}
                   </div>
-
                   <div className="flex items-center gap-0.5 mb-2.5">
                     {[1, 2, 3, 4, 5].map((s) => (
-                      <Star
-                        key={s}
-                        className={`w-3.5 h-3.5 ${
-                          s <= rev.rating ? 'fill-[#F59E0B] text-[#F59E0B]' : 'text-[#D9D6D2]'
-                        }`}
-                      />
+                      <Star key={s} className={`w-3.5 h-3.5 ${s <= rev.rating ? 'fill-[#F59E0B] text-[#F59E0B]' : 'text-[#D9D6D2]'}`} />
                     ))}
                   </div>
-
-                  <p
-                    className={`text-[12px] text-[#3F3C39] leading-relaxed ${
-                      isExpanded ? '' : 'line-clamp-6'
-                    }`}
-                  >
+                  <p className={`text-[12px] text-[#3F3C39] leading-relaxed ${isExpanded ? '' : 'line-clamp-6'}`}>
                     {rev.comment}
                   </p>
                 </article>

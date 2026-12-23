@@ -1,110 +1,121 @@
-import { ArrowRight, Home, MapPin, Shield, Users } from 'lucide-react';
+import { ArrowRight, Quote, ShieldCheck, Sparkles, Wifi } from 'lucide-react';
 import { GRETEL_QUOTE, STATS_IMAGE } from '../data/properties';
 import { ResilientImage } from './ResilientImage';
+import { Reveal } from './Reveal';
 
 export function StatsSection() {
-  return (
-    <section id="impact" className="bg-white py-14 sm:py-20">
-      <div className="max-w-[1720px] mx-auto px-5 sm:px-8 lg:px-10">
-        <h2 className="font-display text-3xl sm:text-[2.25rem] font-bold tracking-tight text-[#111111] mb-8">
-          We’ve made a lasting impact on our residents
-        </h2>
+  const scrollToLocations = () => {
+    const el = document.getElementById('locations');
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
 
-        {/* Exact 3-Column Bento Grid from screenshot */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
-          {/* Column 1: Quote Card + Kraków Photo */}
-          <div className="lg:col-span-5 flex flex-col gap-4">
-            <div className="bg-[#EFEEEA] rounded-2xl p-8 sm:p-10 flex-1 flex flex-col justify-between">
-              <div className="font-display text-6xl leading-none text-[#C4C1BC] select-none mb-2">
-                &ldquo;
-              </div>
-              <p className="text-lg sm:text-[21px] leading-snug text-[#3F3C39] font-normal">
-                {GRETEL_QUOTE.replace(/[“”]/g, '')}
+  return (
+    <section className="bg-white py-14 sm:py-20">
+      <div className="max-w-[1720px] mx-auto px-5 sm:px-8 xl:px-12">
+        <Reveal>
+          <h2 className="font-display text-3xl sm:text-[2.65rem] font-bold tracking-[-0.03em] text-[#111111] mb-10">
+            We’ve made a lasting impact on our builders
+          </h2>
+        </Reveal>
+
+        {/* Exact Basecamp asymmetric bento grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-5">
+          {/* Quote Card (Top Left) */}
+          <Reveal className="lg:col-span-6">
+            <div className="h-full bg-[#F6F5F1] rounded-xl p-7 sm:p-9 flex flex-col justify-between min-h-[230px]">
+              <Quote className="w-8 h-8 text-[#0aa3a9]/50 mb-4" />
+              <p className="font-display text-lg sm:text-xl font-medium text-[#201F1F] leading-relaxed">
+                {GRETEL_QUOTE}
               </p>
-              <p className="mt-6 text-sm font-medium text-[#3F3C39]">Gretel</p>
+              <p className="mt-5 text-xs font-bold text-[#111111]">
+                Amina — Kampala Outpost
+              </p>
             </div>
-            <div className="aspect-[16/9] rounded-2xl overflow-hidden bg-[#EFEEEA]">
+          </Reveal>
+
+          {/* Stat 1 */}
+          <Reveal delayMs={60} className="lg:col-span-3">
+            <div className="h-full bg-[#F6F5F1] rounded-xl p-7 flex flex-col justify-between min-h-[230px]">
+              <span className="w-8 h-8 rounded-full bg-[#0aa3a9]/15 text-[#0aa3a9] flex items-center justify-center">
+                <Sparkles className="w-4 h-4" />
+              </span>
+              <div>
+                <p className="font-display text-4xl sm:text-5xl font-bold text-[#111111] tabular-nums">
+                  80%
+                </p>
+                <p className="text-xs text-[#57534E] mt-2 leading-relaxed">
+                  of students and junior devs previously priced out by 3–6 months upfront rent
+                </p>
+              </div>
+            </div>
+          </Reveal>
+
+          {/* Stat 2 */}
+          <Reveal delayMs={100} className="lg:col-span-3">
+            <div className="h-full bg-[#F6F5F1] rounded-xl p-7 flex flex-col justify-between min-h-[230px]">
+              <span className="w-8 h-8 rounded-full bg-[#0aa3a9]/15 text-[#0aa3a9] flex items-center justify-center">
+                <Wifi className="w-4 h-4" />
+              </span>
+              <div>
+                <p className="font-display text-4xl sm:text-5xl font-bold text-[#111111] tabular-nums">
+                  212
+                </p>
+                <p className="text-xs text-[#57534E] mt-2 leading-relaxed">
+                  hubs planned across 6 corridors and 39+ countries — one card everywhere
+                </p>
+              </div>
+            </div>
+          </Reveal>
+
+          {/* Photo Card (Bottom Left) */}
+          <Reveal delayMs={120} className="lg:col-span-6">
+            <div className="h-full rounded-xl overflow-hidden min-h-[230px] aspect-[16/9] lg:aspect-auto">
               <ResilientImage
                 src={STATS_IMAGE}
-                alt="Basecamp residents enjoying the courtyard in Kraków"
-                fallbackGradient="from-[#077b80] to-[#201F1F]"
-                fallbackLabel="Basecamp Kraków"
+                alt="Builders relaxing outside an Ollur campus"
                 className="w-full h-full object-cover"
               />
             </div>
-          </div>
+          </Reveal>
 
-          {/* Column 2: 88% + 82% Safe */}
-          <div className="lg:col-span-4 flex flex-col gap-4">
-            <div className="bg-[#EFEEEA] rounded-2xl p-7 sm:p-8 flex-1 flex flex-col justify-between min-h-[220px]">
-              <div className="w-10 h-10 rounded-full border border-[#0aa3a9]/50 text-[#0aa3a9] flex items-center justify-center">
-                <Users className="w-4 h-4" />
-              </div>
-              <div className="mt-12">
-                <p className="font-display text-5xl sm:text-[3.5rem] font-normal text-[#111111] tabular-nums leading-none tracking-tight">
-                  88%
-                </p>
-                <p className="mt-2 text-xs text-[#57534E] leading-relaxed max-w-[220px]">
-                  average satisfaction across all Basecamp by Xior residents
-                </p>
-              </div>
-            </div>
-
-            <div className="bg-[#EFEEEA] rounded-2xl p-7 sm:p-8 flex-1 flex flex-col justify-between min-h-[220px]">
-              <div className="w-10 h-10 rounded-full border border-[#0aa3a9]/50 text-[#0aa3a9] flex items-center justify-center">
-                <Shield className="w-4 h-4" />
-              </div>
-              <div className="mt-12">
-                <p className="font-display text-5xl sm:text-[3.5rem] font-normal text-[#111111] tabular-nums leading-none tracking-tight">
-                  82%
-                </p>
-                <p className="mt-2 text-xs text-[#57534E] leading-relaxed max-w-[220px]">
-                  of students say they feel safe living at Basecamp by Xior
-                </p>
-              </div>
-            </div>
-          </div>
-
-          {/* Column 3: 90% + 82% Home + Red CTA Block */}
-          <div className="lg:col-span-3 flex flex-col gap-4">
-            <div className="bg-[#EFEEEA] rounded-2xl p-6 sm:p-7 flex-1 flex flex-col justify-between min-h-[185px]">
-              <div className="w-9 h-9 rounded-full border border-[#0aa3a9]/50 text-[#0aa3a9] flex items-center justify-center">
-                <MapPin className="w-4 h-4" />
-              </div>
-              <div className="mt-8">
-                <p className="font-display text-4xl sm:text-[3rem] font-normal text-[#111111] tabular-nums leading-none tracking-tight">
-                  90%
-                </p>
-                <p className="mt-2 text-xs text-[#57534E] leading-relaxed">
-                  love the location of their Basecamp
-                </p>
-              </div>
-            </div>
-
-            <div className="bg-[#EFEEEA] rounded-2xl p-6 sm:p-7 flex-1 flex flex-col justify-between min-h-[185px]">
-              <div className="w-9 h-9 rounded-full border border-[#0aa3a9]/50 text-[#0aa3a9] flex items-center justify-center">
-                <Home className="w-4 h-4" />
-              </div>
-              <div className="mt-8">
-                <p className="font-display text-4xl sm:text-[3rem] font-normal text-[#111111] tabular-nums leading-none tracking-tight">
-                  82%
-                </p>
-                <p className="mt-2 text-xs text-[#57534E] leading-relaxed">
-                  say the atmosphere in their building makes them feel at home
-                </p>
-              </div>
-            </div>
-
-            <a
-              href="#locations"
-              className="rounded-xl bg-[#bb1e07] hover:bg-[#941705] text-white px-5 py-4 flex items-center justify-between transition-colors text-xs font-bold tracking-wide"
-            >
-              <span>Explore our locations</span>
-              <span className="w-7 h-7 rounded-full border border-white/60 flex items-center justify-center shrink-0">
-                <ArrowRight className="w-3.5 h-3.5" />
+          {/* Stat 3 */}
+          <Reveal delayMs={160} className="lg:col-span-3">
+            <div className="h-full bg-[#F6F5F1] rounded-xl p-7 flex flex-col justify-between min-h-[230px]">
+              <span className="w-8 h-8 rounded-full bg-[#0aa3a9]/15 text-[#0aa3a9] flex items-center justify-center">
+                <ShieldCheck className="w-4 h-4" />
               </span>
-            </a>
-          </div>
+              <div>
+                <p className="font-display text-4xl sm:text-5xl font-bold text-[#111111] tabular-nums">
+                  5–10%
+                </p>
+                <p className="text-xs text-[#57534E] mt-2 leading-relaxed">
+                  returns as Stay Credits — redeemable for beds, meals, passes and travel
+                </p>
+              </div>
+            </div>
+          </Reveal>
+
+          {/* Stat 4 + Red CTA Button */}
+          <Reveal delayMs={200} className="lg:col-span-3">
+            <div className="h-full bg-[#F6F5F1] rounded-xl p-7 flex flex-col justify-between min-h-[230px]">
+              <div>
+                <p className="font-display text-4xl sm:text-5xl font-bold text-[#111111] tabular-nums">
+                  $0.80
+                </p>
+                <p className="text-xs text-[#57534E] mt-2 leading-relaxed">
+                  a day for a Micro-Pass — desk, solar backup power and Starlink/fibre
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={scrollToLocations}
+                className="mt-5 w-full px-5 py-3 rounded-full bg-[#bb1e07] hover:bg-[#941705] text-white text-xs font-bold flex items-center justify-between transition-colors cursor-pointer"
+              >
+                <span>Explore our locations</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            </div>
+          </Reveal>
         </div>
       </div>
     </section>

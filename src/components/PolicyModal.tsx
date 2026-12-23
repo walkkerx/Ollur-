@@ -9,24 +9,24 @@ const CONTENT = {
   privacy: {
     title: 'Privacy Policy',
     body: [
-      'Basecamp by Xior collects only the account and reservation information needed to manage your bookings, waiting list requests, and customer support inquiries.',
-      'Your profile details, contact information, and bookings are stored privately under your authenticated account and are never exposed publicly. Public resident reviews store only your display name, chosen location, stay period, rating, and review text.',
-      'You can withdraw waiting list requests, remove saved reviews, or contact our team at any time regarding data export or deletion requests.',
+      'Ollur Network collects only the account, booking, and tour inquiry information required to operate memberships, issue your Ollur Passport Card, and support your stay across our 6 corridors.',
+      'Your reservations, waiting list requests, and contact messages are stored privately under your authenticated account. Public builder reviews display only your first/display name, hub location, stay period, rating, and review text.',
+      'You may withdraw waiting list entries, delete your reviews, or request data export or deletion anytime by emailing hello@ollur.network.',
     ],
   },
   terms: {
-    title: 'Terms & Conditions',
+    title: 'Terms & House Rules',
     body: [
-      'Monthly student accommodation rates include room furnishings, private bathroom access, utilities, high-speed Wi-Fi, and shared resident spaces as outlined on each property page.',
-      'Promo codes apply exclusively to eligible stay categories and are calculated before reservation confirmation. Cancelled reservations cannot be reopened without creating a new booking.',
-      'All residents and hotel guests are expected to respect quiet hours, security guidelines, and shared community spaces.',
+      'Standard USD rate card applies across all corridors, with local-currency equivalents settled at checkout via MoMo, M-Pesa, bank transfer, or Visa/Mastercard. Pods and Micro-passes can be paid weekly or monthly with no 3–6 month upfront rent.',
+      'Security deposit equals one month’s pod fee and is refunded when you provide 30 days’ written notice to your house lead. Quiet hours run in pod wings from 10pm to 6am; guests leave the shared lounge by 10pm.',
+      'Stay Credits (5% Months 1–3, 8% Months 4–11, 10% Month 12+) are a closed-loop loyalty ledger redeemable for beds, canteen meals, micro-passes, and Route travel. They are not a security, not a crypto token, and cannot be traded externally.',
     ],
   },
   cookies: {
     title: 'Cookie Notice',
     body: [
-      'This application uses essential storage solely to maintain your authentication session and ensure secure access to My Basecamp.',
-      'We do not place third-party advertising trackers inside your resident portal or booking checkout flow.',
+      'Ollur uses essential browser storage strictly to maintain your sign-in session and keep your My Ollur Passport dashboard, bookings, and Stay Credits synchronized.',
+      'We do not place third-party advertising trackers inside the booking engine or resident portal.',
     ],
   },
 };
@@ -40,24 +40,24 @@ export function PolicyModal({ policy, onClose }: PolicyModalProps) {
       role="dialog"
       aria-modal="true"
       aria-labelledby="policy-modal-title"
-      className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 bg-[#111111]/70 backdrop-blur-sm flex items-center justify-center p-4"
       onClick={onClose}
     >
       <div
-        className="bg-white rounded-3xl border border-[#D9D6D2] max-w-lg w-full p-6 sm:p-8"
+        className="bg-white rounded-3xl border border-[#111111]/10 max-w-lg w-full p-6 sm:p-8 shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between mb-4">
-          <h2 id="policy-modal-title" className="font-display text-2xl font-bold text-[#201F1F]">
+          <h2 id="policy-modal-title" className="font-display text-2xl font-extrabold text-[#111111]">
             {info.title}
           </h2>
           <button
             type="button"
             aria-label="Close policy dialog"
             onClick={onClose}
-            className="p-2 rounded-full hover:bg-[#EFEEEA] cursor-pointer"
+            className="p-2 rounded-full hover:bg-[#F6F5F1] cursor-pointer"
           >
-            <X className="w-4 h-4" />
+            <X className="w-4 h-4 text-[#111111]" />
           </button>
         </div>
         <div className="space-y-3 text-sm text-[#57534E] leading-relaxed">
@@ -69,7 +69,7 @@ export function PolicyModal({ policy, onClose }: PolicyModalProps) {
           <button
             type="button"
             onClick={onClose}
-            className="px-5 py-2 rounded-full bg-[#201F1F] text-white text-sm font-semibold hover:bg-[#bb1e07] cursor-pointer"
+            className="px-5 py-2.5 rounded-full bg-[#111111] text-white text-sm font-semibold hover:bg-[#bb1e07] transition-colors cursor-pointer"
           >
             Understood
           </button>

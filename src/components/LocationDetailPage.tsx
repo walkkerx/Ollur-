@@ -114,7 +114,7 @@ const SUB_NAV = [
   { id: 'loc-area', label: 'The Area' },
 ] as const;
 
-const COUNTRY_FILTERS: CountryFilter[] = ['All', 'Denmark', 'Germany', 'Poland', 'Sweden'];
+const COUNTRY_FILTERS: CountryFilter[] = ['All', 'East Africa', 'Gulf of Guinea', 'Sahel', 'Central Africa', 'Southern Arc', 'North Africa & Gateways'];
 
 export function LocationDetailPage({
   property,
@@ -237,7 +237,7 @@ export function LocationDetailPage({
                   htmlFor="loc-start"
                   className="block text-[9px] font-bold uppercase tracking-[0.12em] text-[#57534E] mb-0.5 pl-5"
                 >
-                  Study Term*
+                  Move-in / Intake*
                 </label>
                 <div className="flex items-center">
                   <Calendar className="w-3.5 h-3.5 text-[#8A8580] shrink-0 mr-1.5" />
@@ -927,7 +927,7 @@ export function LocationDetailPage({
             <div className="aspect-[16/9] rounded-2xl overflow-hidden bg-[#EFEEEA]">
               <ResilientImage
                 src={detail.impactImageUrl}
-                alt={`Residents outside Basecamp ${property.name}`}
+                alt={`Residents outside Ollur ${property.name}`}
                 className="w-full h-full object-cover"
               />
             </div>
@@ -1024,7 +1024,7 @@ export function LocationDetailPage({
               <div className="aspect-[4/4.3] rounded-2xl overflow-hidden bg-black/10">
                 <ResilientImage
                   src={detail.dayInLifeImageUrl}
-                  alt={`Student life at Basecamp ${property.name}`}
+                  alt={`Student life at Ollur ${property.name}`}
                   className="w-full h-full object-cover object-top"
                 />
               </div>
@@ -1194,7 +1194,7 @@ export function LocationDetailPage({
           <div className="lg:col-span-3 flex flex-col gap-4">
             {detail.funPhotos.map((url, idx) => (
               <div key={url} className="aspect-[16/10] rounded-xl overflow-hidden bg-black/15 relative">
-                <ResilientImage src={url} alt={`Basecamp event ${idx + 2}`} className="w-full h-full object-cover" />
+                <ResilientImage src={url} alt={`Ollur event ${idx + 2}`} className="w-full h-full object-cover" />
                 <span className="absolute top-2 left-2 w-6 h-6 rounded-full bg-[#bb1e07] text-white text-[10px] font-bold flex items-center justify-center">
                   0{idx + 2}
                 </span>

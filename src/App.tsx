@@ -14,7 +14,6 @@ import { SocialSection } from './components/SocialSection';
 import { StayTypesSection } from './components/StayTypesSection';
 import { FaqSection } from './components/FaqSection';
 import { Footer } from './components/Footer';
-import { PropertyDetailModal } from './components/PropertyDetailModal';
 import type { BookingModalInit } from './components/BookingModal';
 import { BookingResultsPage } from './components/BookingResultsPage';
 import { PortalModal, type PortalTab } from './components/PortalModal';
@@ -56,7 +55,7 @@ function parseBookingHash(hash: string): BookingModalInit | null {
       ? 'hotel'
       : 'student';
   const propertyCode: PropertyCode =
-    matchedProp?.code || (stayType === 'hotel' ? 'PC' : 'WWEN');
+    matchedProp?.code || (stayType === 'hotel' ? 'DXB' : 'KLA');
   const guestsRaw = Number(params.get('people'));
   return {
     stayType,
@@ -98,7 +97,7 @@ function parseHashRoute(): {
   return { page: 'home', location: null, bookingInit: null };
 }
 
-function BasecampApp() {
+function OllurApp() {
   const initialRoute = parseHashRoute();
   const [user, setUser] = useState<User | null>(null);
   const [activePage, setActivePage] = useState<ActivePage>(initialRoute.page);
@@ -232,7 +231,7 @@ function BasecampApp() {
   const handleSelectStayType = (stayType: StayType) => {
     openBooking({
       stayType,
-      propertyCode: stayType === 'hotel' ? 'PC' : stayType === 'short-stay' ? 'KRK' : 'WWEN',
+      propertyCode: stayType === 'hotel' ? 'DXB' : stayType === 'short-stay' ? 'ZNZ' : 'KLA',
     });
   };
 
@@ -320,12 +319,6 @@ function BasecampApp() {
             }}
             onOpenPolicy={setPolicyModal}
           />
-
-          <PropertyDetailModal
-            property={null}
-            onClose={() => {}}
-            onBookRoom={handleBookRoomFromDetail}
-          />
         </>
       )}
 
@@ -354,7 +347,7 @@ function BasecampApp() {
 export default function App() {
   return (
     <ErrorBoundary>
-      <BasecampApp />
+      <OllurApp />
     </ErrorBoundary>
   );
 }

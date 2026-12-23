@@ -11,8 +11,8 @@
   --color-teal-deep: #077b80;
   --color-sand: #efeeea;
   --color-sand-border: #d9d6d2;
-  --color-canvas: #f6f5f1;
-  --color-ink: #201f1f;
+  --color-canvas: #ffffff;
+  --color-ink: #111111;
   --color-ink-muted: #57534e;
 }
 
@@ -27,6 +27,8 @@
 
   body {
     overflow-x: clip;
+    background-color: #ffffff;
+    color: #111111;
     font-family: var(--font-sans);
   }
 
@@ -44,7 +46,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Hide scrollbars cleanly on horizontal carousels while keeping scroll functional */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }

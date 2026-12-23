@@ -1,15 +1,27 @@
 import type { Timestamp } from 'firebase/firestore';
 
-export type Country = 'Denmark' | 'Germany' | 'Poland' | 'Sweden';
-export type CountryFilter = 'All' | Country;
+export type Corridor =
+  | 'East Africa'
+  | 'Gulf of Guinea'
+  | 'Sahel'
+  | 'Central Africa'
+  | 'Southern Arc'
+  | 'North Africa & Gateways';
+
+export type Country = Corridor;
+export type CountryFilter = 'All' | Corridor;
 export type StayType = 'student' | 'hotel' | 'short-stay';
-export type Currency = 'EUR' | 'PLN' | 'DKK' | 'SEK';
-export type LanguageCode = 'en' | 'pl' | 'de' | 'da' | 'es';
+export type Currency = 'USD' | 'UGX' | 'KES' | 'RWF' | 'TZS' | 'NGN' | 'GHS' | 'XOF' | 'ZAR' | 'EGP' | 'AED' | 'GBP';
+export type LanguageCode = 'en' | 'fr' | 'sw' | 'ar' | 'pt';
+export type OutpostTier = 'Tier 1: Outpost' | 'Tier 2: Campus' | 'Tier 3: Flagship';
 
 export type PropertyCode =
-  | 'CPH2' | 'CPH3' | 'AAR' | 'MAL'
-  | 'WWEN' | 'WWOL' | 'LDZ1' | 'LDZ2' | 'KAT' | 'KRK' | 'WRO'
-  | 'PROT' | 'LEI' | 'DTM' | 'PC' | 'WRO-H';
+  | 'KLA' | 'KLA2' | 'ZNZ' | 'NBO' | 'KGL' | 'DAR'
+  | 'LOS' | 'ACC' | 'ABJ' | 'DKR'
+  | 'BKO' | 'OUA'
+  | 'FIH'
+  | 'CPT' | 'LUN'
+  | 'CAI' | 'DXB' | 'LON';
 
 export interface RoomOption {
   id: string;
@@ -24,6 +36,7 @@ export interface RoomOption {
   soldOut?: boolean;
   perPerson?: boolean;
   offerBanner?: string;
+  localEquivalent?: string;
   description: string;
 }
 
@@ -31,13 +44,21 @@ export interface Property {
   code: PropertyCode;
   name: string;
   city: string;
+  countryName: string;
   country: Country;
+  corridorLeg: string;
+  corridorColor: string;
+  tier: OutpostTier;
+  hubsInLeg: number;
+  localCurrencyNote: string;
   address: string;
   isNew?: boolean;
+  isLaunchWedge?: boolean;
   isHotel?: boolean;
   supportsShortStay?: boolean;
   currency: Currency;
   startingMonthly?: number;
+  startingDailyPass?: number;
   startingNightly?: number;
   imageUrl: string;
   accentGradient: string;

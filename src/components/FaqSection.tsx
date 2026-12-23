@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { ChevronDown } from 'lucide-react';
-import { FAQS } from '../data/properties';
+import { FAQS, HOUSE_RULES, WHAT_TO_BRING } from '../data/properties';
 
-const CATEGORIES = ['All', 'Booking', 'Living', 'Payments', 'Short Stay'] as const;
+const CATEGORIES = ['All', 'Booking', 'Living', 'Payments'] as const;
 
 export function FaqSection({ onOpenContact }: { onOpenContact: () => void }) {
   const [category, setCategory] = useState<(typeof CATEGORIES)[number]>('All');
@@ -43,10 +43,7 @@ export function FaqSection({ onOpenContact }: { onOpenContact: () => void }) {
           {visible.map((faq) => {
             const isOpen = openId === faq.id;
             return (
-              <div
-                key={faq.id}
-                className="bg-white rounded-2xl border border-[#D9D6D2] overflow-hidden"
-              >
+              <div key={faq.id} className="bg-white rounded-2xl border border-[#D9D6D2] overflow-hidden">
                 <button
                   type="button"
                   aria-expanded={isOpen}
@@ -72,15 +69,39 @@ export function FaqSection({ onOpenContact }: { onOpenContact: () => void }) {
           })}
         </div>
 
+        {/* Compact House Rules & What to Bring */}
+        <div className="mt-10 grid grid-cols-1 sm:grid-cols-2 gap-5">
+          <div className="bg-white rounded-2xl border border-[#D9D6D2] p-5">
+            <h3 className="text-xs font-bold uppercase tracking-[0.14em] text-[#bb1e07] mb-3">
+              House rules
+            </h3>
+            <ul className="space-y-2 text-sm text-[#3F3C39]">
+              {HOUSE_RULES.map((r) => (
+                <li key={r}>• {r}</li>
+              ))}
+            </ul>
+          </div>
+          <div className="bg-white rounded-2xl border border-[#D9D6D2] p-5">
+            <h3 className="text-xs font-bold uppercase tracking-[0.14em] text-[#077b80] mb-3">
+              What to bring
+            </h3>
+            <ul className="space-y-2 text-sm text-[#3F3C39]">
+              {WHAT_TO_BRING.map((item) => (
+                <li key={item}>• {item}</li>
+              ))}
+            </ul>
+          </div>
+        </div>
+
         <div className="mt-10 text-center">
           <p className="text-sm text-[#57534E]">
-            Still have a question about rooms, tours, or visas?{' '}
+            Moving in from another city or want to book a tour?{' '}
             <button
               type="button"
               onClick={onOpenContact}
               className="font-semibold text-[#bb1e07] hover:underline cursor-pointer"
             >
-              Send an inquiry to our team
+              Send an inquiry to our house lead
             </button>
           </p>
         </div>

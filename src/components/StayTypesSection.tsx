@@ -1,59 +1,166 @@
 import { ArrowRight } from 'lucide-react';
-import { STAY_TYPES } from '../data/properties';
+import { NETWORK_RATE_CARD } from '../data/properties';
 import type { StayType } from '../types';
 import { ResilientImage } from './ResilientImage';
+import { Reveal } from './Reveal';
 
 interface StayTypesSectionProps {
   onSelectStayType: (stayType: StayType) => void;
 }
 
+const IMG_BASE = 'https://www.basecampstudent.com/wp-content/uploads';
+
 export function StayTypesSection({ onSelectStayType }: StayTypesSectionProps) {
   return (
-    <section className="bg-white py-16 sm:py-24">
-      <div className="max-w-[1720px] mx-auto px-5 sm:px-8 lg:px-10">
-        <div className="border-t border-[#111111]/40 pt-4 mb-10 flex flex-wrap items-center justify-between sm:grid sm:grid-cols-2 gap-x-4 gap-y-1 text-[11px] sm:text-[12px] font-bold uppercase tracking-[0.12em] text-[#201F1F]">
-          <div className="flex items-center gap-2">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#111111]" aria-hidden="true" />
-            <span>Stay Types</span>
+    <section id="stay-types" className="bg-white py-16 sm:py-24">
+      <div className="max-w-[1720px] mx-auto px-5 sm:px-8 xl:px-12">
+        <Reveal>
+          <div className="border-t border-[#111111]/40 pt-4 mb-10 flex flex-wrap items-center justify-between gap-2 text-[11px] font-bold uppercase tracking-[0.12em] text-[#201F1F]">
+            <span className="inline-flex items-center gap-2">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#111111]" aria-hidden="true" />
+              Stay types
+            </span>
+            <span>Find your space</span>
           </div>
-          <div className="text-left sm:pl-6">Find your space</div>
-        </div>
 
-        <h2 className="font-display text-4xl sm:text-[3.3rem] font-bold tracking-tight text-[#111111] mb-10">
-          Stays to suit you.
-        </h2>
+          <h2 className="font-display text-3xl sm:text-[2.65rem] font-bold tracking-[-0.03em] text-[#111111] mb-10">
+            Stays to suit you.
+          </h2>
+        </Reveal>
 
-        {/* Asymmetric 6 + 3 + 3 Layout matching screenshot */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          {STAY_TYPES.map((item) => (
-            <div key={item.type} className={`${item.colSpan} flex flex-col`}>
-              <div className={`${item.aspect} w-full rounded-xl overflow-hidden bg-[#EFEEEA] mb-5`}>
+        {/* Exact Basecamp asymmetric 3-column shape layout (rounded rect + 2 tall oval pills) */}
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
+          {/* Card 1: Large Rounded Rectangle — Builder Pod */}
+          <Reveal className="md:col-span-6">
+            <div className="space-y-4">
+              <div className="rounded-3xl overflow-hidden aspect-[4/3] bg-[#EFEEEA]">
                 <ResilientImage
-                  src={item.imageUrl}
-                  alt={item.title}
-                  fallbackGradient="from-[#201F1F] to-[#0aa3a9]"
-                  className="w-full h-full object-cover"
+                  src={`${IMG_BASE}/2025/04/02.webp`}
+                  alt="Ollur Builder Pod"
+                  className="w-full h-full object-cover hover:scale-[1.03] transition-transform duration-500"
                 />
               </div>
-              <h3 className="font-display text-2xl sm:text-[1.75rem] font-bold text-[#111111] mb-2">
-                {item.title}
-              </h3>
-              <p className="text-xs sm:text-[13px] text-[#57534E] leading-relaxed mb-5 max-w-xl">
-                {item.description}
-              </p>
-              <div>
+              <div className="space-y-2">
+                <h3 className="font-display text-2xl font-bold text-[#111111]">
+                  Builder Pod. <span className="text-[#bb1e07] font-semibold text-lg">from $40/mo</span>
+                </h3>
+                <p className="text-sm text-[#57534E] leading-relaxed max-w-md">
+                  Lockable pod with mattress, shelf, light and curtain — plus 24/7 work lounge desk, solar power, Starlink/fibre and canteen access. Weekly from $12.
+                </p>
                 <button
                   type="button"
-                  onClick={() => onSelectStayType(item.type)}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#bb1e07] text-white text-[11px] font-bold uppercase tracking-[0.06em] hover:bg-[#941705] transition-colors cursor-pointer"
+                  onClick={() => onSelectStayType('student')}
+                  className="mt-2 inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#bb1e07] hover:bg-[#941705] text-white text-[11px] font-bold uppercase tracking-[0.08em] transition-colors cursor-pointer"
                 >
-                  Book Now
+                  Book now
                   <ArrowRight className="w-3.5 h-3.5" />
                 </button>
               </div>
             </div>
-          ))}
+          </Reveal>
+
+          {/* Card 2: Tall Pill Oval — Private En-suite */}
+          <Reveal delayMs={70} className="md:col-span-3">
+            <div className="space-y-4">
+              <div className="rounded-full overflow-hidden aspect-[3/4.3] bg-[#EFEEEA]">
+                <ResilientImage
+                  src={`${IMG_BASE}/2025/04/02-bathroom.webp`}
+                  alt="Ollur Private En-suite"
+                  className="w-full h-full object-cover hover:scale-[1.03] transition-transform duration-500"
+                />
+              </div>
+              <div className="space-y-2">
+                <h3 className="font-display text-2xl font-bold text-[#111111]">
+                  Private En-suite.
+                </h3>
+                <p className="text-sm text-[#57534E] leading-relaxed">
+                  Private room with bathroom, study desk &amp; wardrobe. From <strong className="text-[#111111]">$430/mo</strong> — all utilities included.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => onSelectStayType('student')}
+                  className="mt-2 inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#bb1e07] hover:bg-[#941705] text-white text-[11px] font-bold uppercase tracking-[0.08em] transition-colors cursor-pointer"
+                >
+                  Book now
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </div>
+          </Reveal>
+
+          {/* Card 3: Tall Pill Oval — Micro-Pass & Flex Night */}
+          <Reveal delayMs={140} className="md:col-span-3">
+            <div className="space-y-4">
+              <div className="rounded-full overflow-hidden aspect-[3/4.3] bg-[#EFEEEA]">
+                <ResilientImage
+                  src={`${IMG_BASE}/2025/04/11-study.webp`}
+                  alt="Ollur Micro-Pass desk and Flex Night"
+                  className="w-full h-full object-cover hover:scale-[1.03] transition-transform duration-500"
+                />
+              </div>
+              <div className="space-y-2">
+                <h3 className="font-display text-2xl font-bold text-[#111111]">
+                  Micro-Pass &amp; Flex.
+                </h3>
+                <p className="text-sm text-[#57534E] leading-relaxed">
+                  Desk, solar power &amp; Wi-Fi from <strong className="text-[#111111]">$0.80/day</strong> ($3.20/wk · $10.80/mo), or Flex Night pods from <strong className="text-[#111111]">$2.20/nt</strong>.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => onSelectStayType('short-stay')}
+                  className="mt-2 inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#bb1e07] hover:bg-[#941705] text-white text-[11px] font-bold uppercase tracking-[0.08em] transition-colors cursor-pointer"
+                >
+                  Book now
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </div>
+          </Reveal>
         </div>
+
+        {/* Clean Resident Rate Card Table (compact, zero investor jargon) */}
+        <Reveal delayMs={160}>
+          <div id="rate-card" className="mt-16 pt-12 border-t border-[#EFEEEA]">
+            <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
+              <div>
+                <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#bb1e07]">
+                  Standard Rates
+                </p>
+                <h3 className="font-display text-2xl sm:text-3xl font-bold text-[#111111] mt-1">
+                  Simple prices across every city
+                </h3>
+              </div>
+              <p className="text-xs text-[#57534E]">
+                All rates in USD. Local-currency equivalents charged at check-in.
+              </p>
+            </div>
+            <div className="overflow-x-auto rounded-xl border border-[#D9D6D2]">
+              <table className="w-full min-w-[600px] text-left text-sm">
+                <thead className="bg-[#F6F5F1] text-[11px] font-bold uppercase tracking-[0.1em] text-[#57534E]">
+                  <tr>
+                    <th className="py-3.5 px-5">Plan</th>
+                    <th className="py-3.5 px-5">Emerging Cities</th>
+                    <th className="py-3.5 px-5">Major Cities</th>
+                    <th className="py-3.5 px-5">Coastal &amp; Gateways</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#EFEEEA] bg-white">
+                  {NETWORK_RATE_CARD.map((row) => (
+                    <tr key={row.plan}>
+                      <td className="py-3.5 px-5 font-bold text-[#111111]">
+                        {row.plan}{' '}
+                        <span className="font-normal text-xs text-[#57534E]">{row.unit}</span>
+                      </td>
+                      <td className="py-3.5 px-5 tabular-nums text-[#201F1F]">{row.emerging}</td>
+                      <td className="py-3.5 px-5 tabular-nums text-[#201F1F]">{row.commercial}</td>
+                      <td className="py-3.5 px-5 tabular-nums text-[#201F1F]">{row.coastal}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </Reveal>
       </div>
     </section>
   );

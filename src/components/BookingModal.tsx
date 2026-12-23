@@ -58,7 +58,7 @@ export function BookingModal({
   onSuccessOpenPortal,
 }: BookingModalProps) {
   const [stayType, setStayType] = useState<StayType>('student');
-  const [propertyCode, setPropertyCode] = useState<PropertyCode>('WWEN');
+  const [propertyCode, setPropertyCode] = useState<PropertyCode>('KLA');
   const [roomId, setRoomId] = useState('');
   const [checkIn, setCheckIn] = useState(() => defaultDate(14));
   const [checkOut, setCheckOut] = useState(() => defaultDate(194));
@@ -80,7 +80,7 @@ export function BookingModal({
     setConfirmation(null);
     const nextStay = init?.stayType || 'student';
     setStayType(nextStay);
-    const fallbackCode: PropertyCode = nextStay === 'hotel' ? 'PC' : 'WWEN';
+    const fallbackCode: PropertyCode = nextStay === 'hotel' ? 'DXB' : 'KLA';
     const nextCode = init?.propertyCode || fallbackCode;
     setPropertyCode(nextCode);
     const prop = ALL_PROPERTIES.find((p) => p.code === nextCode) || STUDENT_PROPERTIES[0];
@@ -191,7 +191,7 @@ export function BookingModal({
       try {
         activeUser = await signInWithGoogle();
       } catch {
-        setErrorMsg('Please sign in with Google to save your booking in My Basecamp.');
+        setErrorMsg('Please sign in with Google to save your booking in My Ollur.');
         return;
       }
     }
@@ -308,7 +308,7 @@ export function BookingModal({
                 <p className="text-sm text-[#57534E]">
                   {confirmation.isWaitlist
                     ? 'Our leasing team has received your waiting list request and will contact you as soon as a room opens.'
-                    : `Your reservation for ${room.name} at Basecamp ${property.name} is saved to My Basecamp.`}
+                    : `Your reservation for ${room.name} at Ollur ${property.name} is saved to My Ollur.`}
                 </p>
                 <p className="mt-3 font-display text-lg font-bold text-[#201F1F] tabular-nums">
                   Ref: {confirmation.ref}
@@ -320,7 +320,7 @@ export function BookingModal({
                   onClick={() => onSuccessOpenPortal(confirmation.isWaitlist ? 'waitlist' : 'bookings')}
                   className="px-6 py-2.5 rounded-full bg-[#bb1e07] text-white text-sm font-semibold hover:bg-[#941705] cursor-pointer"
                 >
-                  Open My Basecamp
+                  Open My Ollur
                 </button>
                 <button
                   type="button"
@@ -463,7 +463,7 @@ export function BookingModal({
                       id="bk-promo"
                       type="text"
                       maxLength={32}
-                      placeholder="BASECAMP10, EARLYBIRD15, or WEEKEND12"
+                      placeholder="LAUNCH10, COHORT15, or SPRINT12"
                       value={promoCode}
                       onChange={(e) => setPromoCode(e.target.value)}
                       className="w-full h-11 pl-9 pr-3 rounded-xl border border-[#D9D6D2] bg-[#F6F5F1] text-sm uppercase placeholder:normal-case"
@@ -476,7 +476,7 @@ export function BookingModal({
                   )}
                   {!pricing.matchedPromo && pricing.cleanCode.length > 0 && (
                     <p className="mt-1 text-xs text-[#941705]">
-                      Code not eligible for {stayType} stays. Try BASECAMP10, EARLYBIRD15, or WEEKEND12.
+                      Code not eligible for {stayType} stays. Try LAUNCH10, COHORT15, or SPRINT12.
                     </p>
                   )}
                 </div>
@@ -571,7 +571,7 @@ export function BookingModal({
 
               {!user && (
                 <p className="text-xs text-[#57534E]">
-                  Clicking submit will prompt Google Sign-In so your reservation is securely saved in My Basecamp.
+                  Clicking submit will prompt Google Sign-In so your reservation is securely saved in My Ollur.
                 </p>
               )}
 

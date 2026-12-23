@@ -1,43 +1,52 @@
-import { ArrowUpRight } from 'lucide-react';
-
-const CHANNELS = [
-  { name: 'Instagram', handle: '@basecampstudent', url: 'https://www.instagram.com/basecampstudent/' },
-  { name: 'TikTok', handle: '@basecampstudent', url: 'https://www.tiktok.com/@basecampstudent' },
-  { name: 'Facebook', handle: 'Basecamp by Xior', url: 'https://www.facebook.com/basecampstudent/' },
-  { name: 'LinkedIn', handle: 'Basecamp by Xior', url: 'https://www.linkedin.com/company/basecampstudent/' },
-];
+import { COMMUNITY_HIGHLIGHTS } from '../data/properties';
+import { ResilientImage } from './ResilientImage';
+import { Reveal } from './Reveal';
 
 export function SocialSection() {
+  const doubled = [...COMMUNITY_HIGHLIGHTS, ...COMMUNITY_HIGHLIGHTS];
+
   return (
-    <section className="bg-[#B7FFBF] py-16 sm:py-20">
-      <div className="max-w-[1720px] mx-auto px-5 sm:px-8 lg:px-10">
-        <div className="border-t border-black/30 pt-4 mb-8 flex flex-wrap items-center justify-between sm:grid sm:grid-cols-2 gap-x-4 gap-y-1 text-[11px] sm:text-[12px] font-bold uppercase tracking-[0.12em] text-[#111111]">
-          <div className="flex items-center gap-2">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#111111]" aria-hidden="true" />
-            <span>Get Social</span>
+    <section className="bg-[#B7FFBF] text-[#111111] py-16 sm:py-24 overflow-x-clip">
+      <div className="max-w-[1720px] mx-auto px-5 sm:px-8 xl:px-12">
+        <Reveal>
+          <div className="border-t border-[#111111]/30 pt-4 mb-8 flex flex-wrap items-center justify-between gap-2 text-[11px] font-bold uppercase tracking-[0.12em]">
+            <span className="inline-flex items-center gap-2">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#111111]" aria-hidden="true" />
+              Community
+            </span>
+            <span>You will not be the only builder here</span>
           </div>
-          <div className="text-left sm:pl-6">Latest social media posts</div>
-        </div>
 
-        <h2 className="font-display text-3xl sm:text-[2.85rem] font-bold tracking-tight text-[#111111] max-w-4xl leading-tight mb-8">
-          Follow us on our social media channels and get inspired
-        </h2>
+          <h2 className="font-display text-3xl sm:text-[2.65rem] font-bold tracking-[-0.03em] text-[#111111] mb-10">
+            Follow our community and get inspired
+          </h2>
+        </Reveal>
+      </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-          {CHANNELS.map((ch) => (
-            <a
-              key={ch.name}
-              href={ch.url}
-              target="_blank"
-              rel="noreferrer"
-              className="group bg-white/80 hover:bg-white border border-black/10 rounded-xl px-5 py-4 flex items-center justify-between transition-colors"
+      <div className="marquee-wrapper overflow-hidden">
+        <div className="animate-marquee-left flex gap-5 w-max px-5">
+          {doubled.map((post, idx) => (
+            <article
+              key={`${post.id}-${idx}`}
+              className="w-[290px] sm:w-[340px] shrink-0 bg-white rounded-2xl overflow-hidden shadow-[0_8px_24px_rgba(0,0,0,0.05)]"
             >
-              <div>
-                <p className="font-display text-sm font-bold text-[#111111]">{ch.name}</p>
-                <p className="text-xs text-[#57534E]">{ch.handle}</p>
+              <div className="aspect-[4/3] overflow-hidden">
+                <ResilientImage
+                  src={post.imageUrl}
+                  alt={post.caption}
+                  className="w-full h-full object-cover"
+                />
               </div>
-              <ArrowUpRight className="w-4 h-4 text-[#111111] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
-            </a>
+              <div className="p-4">
+                <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#077b80]">
+                  {post.tag}
+                </p>
+                <p className="text-sm text-[#111111] font-medium mt-1 leading-snug line-clamp-2">
+                  {post.caption}
+                </p>
+                <p className="text-[11px] text-[#57534E] mt-2">{post.author}</p>
+              </div>
+            </article>
           ))}
         </div>
       </div>
