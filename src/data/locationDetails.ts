@@ -3,6 +3,7 @@ import { OLLUR_MEDIA } from './ollurMedia';
 import { AMENITIES, STUDENT_LIFE_GALLERY } from './properties';
 import { getLocationHistory, type LocationHistoryProfile } from './locationHistory';
 import { getLocationCulture, type LocationCultureProfile } from './locationCulture';
+import { LAUNCH_CITY_TEAMS } from './launchCityTeams';
 
 export interface RoomDetailSpec {
   id: string;
@@ -27,7 +28,8 @@ export interface RoomDetailSpec {
 export interface LocationManager {
   name: string;
   role: string;
-  photoUrl: string;
+  photoUrl?: string;
+  avatarTone?: 'stone' | 'mint' | 'teal' | 'sand';
   qa: Array<{ question: string; answer: string }>;
 }
 
@@ -167,7 +169,7 @@ const DEFAULT_MANAGERS: LocationManager[] = [
   {
     name: 'Grace Nabirye',
     role: 'House Lead · On-site 24/7',
-    photoUrl: OLLUR_MEDIA.rooftopWellness,
+    avatarTone: 'mint',
     qa: [
       {
         question: 'When do house tours run?',
@@ -175,14 +177,14 @@ const DEFAULT_MANAGERS: LocationManager[] = [
       },
       {
         question: 'What makes Ollur different from a hostel?',
-        answer: 'One membership replaces separate rent, desk, data, and power bills. You also get a Passport Card that works as your NFC key across every city in the network.',
+        answer: 'One membership replaces separate rent, desk, data, and power bills. You also get a Passport Card that works as your tap-to-enter key across every city in the network.',
       },
     ],
   },
   {
     name: 'Arjun Patel',
     role: 'Community & Cohorts Fellow',
-    photoUrl: OLLUR_MEDIA.cityMakers,
+    avatarTone: 'teal',
     qa: [
       {
         question: 'What happens in the evenings?',
@@ -190,7 +192,7 @@ const DEFAULT_MANAGERS: LocationManager[] = [
       },
       {
         question: 'How do Stay Credits work?',
-        answer: 'Every stay or Passport Card swipe earns 5% back in Months 1–3, 8% in Months 4–11, and 10% from Month 12+, redeemable across any Ollur hub worldwide.',
+        answer: 'Every stay or Passport Card swipe earns 5% back in Months 1–3, 8% in Months 4–11, and 10% from Month 12+, redeemable across any Ollur house worldwide.',
       },
     ],
   },
@@ -199,8 +201,8 @@ const DEFAULT_MANAGERS: LocationManager[] = [
 const DEFAULT_FAQS = [
   {
     id: 'h-faq-1',
-    question: 'Can I pay weekly in local currency?',
-    answer: 'Yes — Builder Pods start from $12 a week and Micro-passes from $12 a week ($2.50/day), settled via MoMo, M-Pesa, UPI, Pix, bank transfer, or card.',
+    question: 'Can I pay weekly or monthly in local currency?',
+    answer: 'Yes — Builder Pods start from $12 a week and Day Passes from $2.50/day ($12/week), settled via MoMo, M-Pesa, UPI, Pix, bank transfer, or card.',
   },
   {
     id: 'h-faq-2',
@@ -210,18 +212,19 @@ const DEFAULT_FAQS = [
   {
     id: 'h-faq-3',
     question: 'What if the power or internet goes down?',
-    answer: 'Every Ollur outpost runs solar/inverter backup power paired with Starlink and/or dual gigabit fibre so you stay online 24/7.',
+    answer: 'Every Ollur house runs solar/inverter backup power paired with Starlink and/or dual fibre internet so you stay online 24/7.',
   },
   {
     id: 'h-faq-4',
     question: 'Do I need a smartphone for the door or payments?',
-    answer: 'No. Your physical Ollur Passport Card combines a Visa/Mastercard chip with an NFC room key — works even with a dead phone.',
+    answer: 'No. Your physical Ollur Passport Card combines a payment chip with a tap-to-enter room key — works even with a dead phone.',
   },
 ];
 
 export function getLocationDetail(property: Property): LocationDetailContent {
   const coords = PROPERTY_COORDS[property.code] || PROPERTY_COORDS.KLA;
   const contact = getPropertyContact(property);
+  const customTeam = LAUNCH_CITY_TEAMS[property.code];
 
   return {
     code: property.code,
@@ -249,10 +252,10 @@ export function getLocationDetail(property: Property): LocationDetailContent {
       { url: OLLUR_MEDIA.privateEnsuite, alt: 'Modern private en-suite room' },
     ],
     sharedSpacePreviewUrl: OLLUR_MEDIA.heroLounge,
-    sharedSpaceTitle: `A normal house, rebuilt around builders in ${property.city}`,
-    sharedSpaceCopy: [
+    sharedSpaceTitle: customTeam?.sharedSpaceTitle || `A calm, well-run house for students and builders in ${property.city}`,
+    sharedSpaceCopy: customTeam?.sharedSpaceCopy || [
       property.tagline,
-      'One membership replaces separate rent, desk, data, and power bills. Solar/inverter backup keeps the lights and internet online through every outage, while the canteen serves fresh meals paid with one tap on your Passport Card.',
+      'One membership replaces separate rent, desk, data, and power bills. Solar/inverter backup keeps the lights and internet online through outages, while the kitchen serves fresh daily meals paid with one tap on your Passport Card.',
     ],
     rooms: property.rooms.map((room, idx) => {
       const lowerName = room.name.toLowerCase();
@@ -309,25 +312,28 @@ export function getLocationDetail(property: Property): LocationDetailContent {
       iconName: a.iconName,
     })),
     impactQuote:
-      '“One card for the whole campus — and every connected city across the globe. Tap the door even with a dead phone, and earn 5–10% Stay Credits.”',
-    impactAuthor: 'Ollur Global Network',
+      customTeam?.impactQuote ||
+      '“One card for the whole house — and every connected city across the network. Tap the door even with a dead phone, and earn 5–10% Stay Credits.”',
+    impactAuthor: customTeam?.impactAuthor || 'Ollur Global Network',
     impactImageUrl: property.imageUrl,
     impactStats: [
-      { value: '10', label: 'global regions spanning historic port & startup ignition cities', highlight: true, iconName: 'building' },
-      { value: '5–10%', label: 'Stay Credits earned on every stay & Passport Card swipe', iconName: 'home' },
-      { value: '24/7', label: 'backup power, high-speed fibre/Starlink & on-site house lead', iconName: 'shield' },
-      { value: '$2.50', label: 'starting daily Micro-Pass in emerging hubs', iconName: 'bed' },
+      { value: '10', label: 'global regions connecting port cities, universities, and startup hubs', highlight: true, iconName: 'building' },
+      { value: '5–10%', label: 'Stay Credits earned on every stay & Passport Card tap', iconName: 'home' },
+      { value: '24/7', label: 'backup power, fast fibre/Starlink & on-site house lead', iconName: 'shield' },
+      { value: '$2.50', label: 'starting day pass in launch cities', iconName: 'bed' },
     ],
     dayInLifeTitle: `A day at Ollur ${property.name}`,
     dayInLifeImageUrl: OLLUR_MEDIA.heroDining,
     dayInLifeQuote:
-      '06:30 Coffee and a shower — hot water, canteen coffee from $1.00 in emerging hubs.\n08:00 The work lounge fills — desks, power and fibre to study, build, and apply.\n13:00 Lunch with the house — bowls, rice and local plates, paid with one tap.\n18:00 Cohort session — accelerator demo day, guest builder or study group.\n22:00 Quiet hours — pods are for sleeping; the lounge stays open for night owls.',
+      customTeam?.dayInLifeQuote ||
+      '06:30 Coffee and a shower — hot water, house coffee from $1.00 in launch cities.\n08:00 The work room fills — desks, power and fibre to study, build, and apply.\n13:00 Lunch with the house — bowls, rice and local plates, paid with one tap.\n18:00 Evening session — demo night, guest speaker or study group.\n22:00 Quiet hours — bedrooms are for sleeping; the work lounge stays open late.',
     dayInLifeGallery: STUDENT_LIFE_GALLERY,
     faqs: DEFAULT_FAQS,
-    managersTitle: `House Leads at ${property.name}`,
+    managersTitle: customTeam?.managersTitle || `House Leads at ${property.name}`,
     managersIntro:
-      'Every Ollur outpost is anchored by an on-site house lead and work-trade student fellows who keep the space welcoming, safe, and running 24/7.',
-    managers: DEFAULT_MANAGERS,
+      customTeam?.managersIntro ||
+      'Every Ollur house is run by an on-site house lead and student fellows who keep the space welcoming, safe, and online 24/7.',
+    managers: customTeam?.managers || DEFAULT_MANAGERS,
     funTitle: `You will not be the only builder in ${property.city}`,
     funPhotos: [OLLUR_MEDIA.communityDemo, OLLUR_MEDIA.heroCourtyard, OLLUR_MEDIA.cityMakers],
     funItems: [

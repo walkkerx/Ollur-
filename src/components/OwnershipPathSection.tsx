@@ -265,13 +265,13 @@ export function OwnershipPathSection({ onBookNow, onClaimFounder }: OwnershipPat
               <div className="lg:col-span-6 space-y-6">
                 <div>
                   <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#B7FFBF]">
-                    Rent-to-Earn™ Co-op Calculator
+                    Rent-to-Earn™ Savings Calculator
                   </p>
                   <h3 className="font-display text-2xl sm:text-4xl font-bold tracking-[-0.025em] leading-[1.1] mt-2">
-                    Turn your stay into Dynamic Equity™ for your future home.
+                    Turn your stay into real savings for your future home.
                   </h3>
                   <p className="mt-2.5 text-sm text-white/75 leading-relaxed">
-                    Every on-time payment builds portable co-op savings that travel with you — redeemable after 3–5+ years toward your own future home down payment, starting from a {formatFromUsd(35)}/mo Micro-Pass.
+                    Every on-time payment builds portable future-home savings that travel with you — ready after 3–5+ years for a down payment, starting from a {formatFromUsd(35)}/mo day pass plan.
                   </p>
                 </div>
 
@@ -331,11 +331,11 @@ export function OwnershipPathSection({ onBookNow, onClaimFounder }: OwnershipPat
                   </div>
                 </div>
 
-                {/* Build-to-Belong hours */}
+                {/* Help-Out hours */}
                 <div className="space-y-2">
                   <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-[0.12em]">
                     <label htmlFor="calc-hours" className="text-white/60">
-                      3. Build-to-Belong hours / month
+                      3. Help-Out shift hours / month
                     </label>
                     <span className="text-[#B7FFBF] tabular-nums">{workHours} hrs/mo</span>
                   </div>
@@ -387,7 +387,7 @@ export function OwnershipPathSection({ onBookNow, onClaimFounder }: OwnershipPat
                   <div className="flex items-center justify-between gap-2 pb-4 border-b border-white/10">
                     <div>
                       <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#B7FFBF]">
-                        Projected Dynamic Equity™ Fund
+                        Projected Future Home Savings
                       </p>
                       <p className="font-display text-4xl sm:text-5xl font-extrabold text-white mt-1 tabular-nums">
                         {formatFromUsd(calc.totalEscrowUsd)}
@@ -455,16 +455,16 @@ export function OwnershipPathSection({ onBookNow, onClaimFounder }: OwnershipPat
                       <p className="font-display text-lg font-bold text-[#B7FFBF] mt-0.5 tabular-nums">
                         {calc.freestayNights} night{calc.freestayNights === 1 ? '' : 's'}
                       </p>
-                      <p className="text-[10px] text-white/50 mt-0.5">Roam any global outpost</p>
+                      <p className="text-[10px] text-white/50 mt-0.5">Use at any Ollur house</p>
                     </div>
                     <div className="rounded-xl bg-white/5 border border-white/10 p-3.5">
                       <p className="text-[10px] font-bold uppercase tracking-wider text-white/55">
-                        Credit Streak
+                        Rent History
                       </p>
                       <p className="font-display text-lg font-bold text-[#0aa3a9] mt-0.5 tabular-nums">
                         {months} mo
                       </p>
-                      <p className="text-[10px] text-white/50 mt-0.5">Bank-exportable history</p>
+                      <p className="text-[10px] text-white/50 mt-0.5">Shareable with banks</p>
                     </div>
                   </div>
 
@@ -475,7 +475,7 @@ export function OwnershipPathSection({ onBookNow, onClaimFounder }: OwnershipPat
                       onClick={onBookNow}
                       className="flex-1 py-3 px-5 rounded-full bg-[#FFF000] hover:bg-[#e5d800] text-[#111111] text-xs font-bold uppercase tracking-[0.06em] inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
                     >
-                      Start building equity
+                      Start saving today
                       <ArrowRight className="w-3.5 h-3.5" />
                     </button>
                     <button
@@ -484,14 +484,14 @@ export function OwnershipPathSection({ onBookNow, onClaimFounder }: OwnershipPat
                       className="flex-1 py-3 px-5 rounded-full bg-white/10 hover:bg-white/20 text-white text-xs font-bold uppercase tracking-[0.06em] border border-white/15 inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
                     >
                       <Sparkles className="w-3.5 h-3.5" />
-                      Join Route Founders
+                      Become a Founding Member
                     </button>
                   </div>
 
                   <p className="text-[11px] text-white/55 flex items-start gap-2 pt-1 leading-relaxed">
                     <ShieldCheck className="w-4 h-4 text-[#0aa3a9] shrink-0 mt-0.5" />
                     <span>
-                      Illustrative projection assuming consistent on-time stays and verified Build-to-Belong hours. Rent-to-Earn™ co-op credits are portable across cities — no crypto tokens and no messy fractional building co-ownership.
+                      Example estimate based on on-time stays and verified Help-Out hours. Rent-to-Earn™ savings travel with you between cities — no crypto tokens and no messy shared ownership.
                     </span>
                   </p>
                 </div>

@@ -10,11 +10,11 @@ export function StatsSection() {
   };
 
   return (
-    <section className="bg-white py-14 sm:py-20">
+    <section className="bg-white py-12 sm:py-16">
       <div className="max-w-[1720px] mx-auto px-5 sm:px-8 xl:px-12">
         <Reveal>
-          <h2 className="font-display text-3xl sm:text-[2.65rem] font-bold tracking-[-0.03em] text-[#111111] mb-10">
-            We’ve made a lasting impact on our builders
+          <h2 className="font-display text-3xl sm:text-[2.5rem] font-bold tracking-[-0.03em] text-[#111111] mb-8">
+            Built for real student and builder life
           </h2>
         </Reveal>
 
@@ -28,7 +28,7 @@ export function StatsSection() {
                 {GRETEL_QUOTE}
               </p>
               <p className="mt-5 text-xs font-bold text-[#111111]">
-                Amina — Kampala Outpost
+                Amina — Kampala House
               </p>
             </div>
           </Reveal>
@@ -61,7 +61,7 @@ export function StatsSection() {
                   43
                 </p>
                 <p className="text-xs text-[#57534E] mt-2 leading-relaxed">
-                  anchor outposts across 10 global regions and 30+ countries — one card everywhere
+                  houses across 10 global regions and 30+ countries — one card everywhere
                 </p>
               </div>
             </div>
@@ -103,7 +103,7 @@ export function StatsSection() {
                   $2.50
                 </p>
                 <p className="text-xs text-[#57534E] mt-2 leading-relaxed">
-                  a day for a Micro-Pass — desk, solar backup power and Starlink/fibre
+                  for a Day Pass — desk, solar backup power and fast Wi-Fi
                 </p>
               </div>
               <button

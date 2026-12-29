@@ -40,36 +40,36 @@ const PILLARS = [
   {
     step: '03',
     verb: 'Own.',
-    title: 'From rent to your future home — zero crypto',
-    copy: 'Ollur’s Rent-to-Earn™ co-op model turns stays and Build-to-Belong hours into portable Dynamic Equity™ savings that travel with you toward your own future home — no messy fractional shares.',
+    title: 'From rent to your future home — no crypto',
+    copy: 'Ollur’s Rent-to-Earn™ savings turn your stays and help-out shifts into real future-home savings that travel with you — with no messy shared ownership.',
     image: OLLUR_MEDIA.rooftopWellness,
     accent: '#111111',
   },
 ];
 
 const STEWARD_LADDER = [
-  { stage: '01', role: 'Resident', note: 'Live or work on a Micro-Pass, Pod, or En-suite', icon: Home },
-  { stage: '02', role: 'Contributor', note: 'Log Build-to-Belong hours for rent discounts & Freestay nights', icon: Hammer },
-  { stage: '03', role: 'Hub Steward', note: 'Paid on-site community & operations lead', icon: Users },
-  { stage: '04', role: 'Hub Manager', note: 'Run an outpost and mentor incoming cohorts', icon: Compass },
-  { stage: '05', role: 'Home-Ready Member', note: 'Redeem portable Rent-to-Earn™ savings toward your own future home', icon: Sparkles },
+  { stage: '01', role: 'Resident', note: 'Live or work on a day pass, shared pod, or private room', icon: Home },
+  { stage: '02', role: 'Helper', note: 'Take Help-Out shifts for rent discounts & free nights', icon: Hammer },
+  { stage: '03', role: 'House Host', note: 'Paid on-site community & house lead', icon: Users },
+  { stage: '04', role: 'House Manager', note: 'Run a house and welcome new residents', icon: Compass },
+  { stage: '05', role: 'Home-Ready Member', note: 'Use your saved Rent-to-Earn™ balance toward your own home', icon: Sparkles },
 ];
 
 const DAY_ONE_GUARANTEES = [
   {
     icon: ShieldCheck,
     title: 'Ollur Cover (no deposit)',
-    copy: 'Built-in damage protection replaces lump-sum security deposits so you move in for the cost of your stay.',
+    copy: 'Built-in damage protection replaces big security deposits so you move in for the cost of your stay.',
   },
   {
     icon: Zap,
     title: 'Uptime credit guarantee',
-    copy: 'If solar backup or fibre/Starlink drops beyond threshold on any day, that day’s pass credits back automatically.',
+    copy: 'If backup power or Wi-Fi drops beyond our promise on any day, that day’s pass credits back automatically.',
   },
   {
     icon: KeyRound,
     title: 'One-tap city-hop',
-    copy: 'Transfer your remaining monthly balance between any two outposts (e.g. Kampala → Zanzibar → Lisbon) with zero penalty.',
+    copy: 'Move your remaining monthly balance between any two houses (e.g. Kampala → Zanzibar → Lisbon) with no penalty.',
   },
 ];
 
@@ -161,16 +161,16 @@ export function LiveWorkOwnSection({
           </div>
         </Reveal>
 
-        {/* Build-to-Belong & Hub Steward Career Ladder */}
+        {/* Help-Out Shifts & Host Growth Ladder */}
         <Reveal delayMs={120}>
           <div className="rounded-3xl bg-[#F6F5F1] border border-[#D9D6D2] p-6 sm:p-8 lg:p-10">
             <div className="flex flex-wrap items-end justify-between gap-4 mb-7">
               <div>
                 <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#077b80]">
-                  Build-to-Belong Ladder
+                  Help-Out Shift Ladder
                 </p>
                 <h3 className="font-display text-2xl sm:text-3xl font-bold text-[#111111] mt-1">
-                  From first desk to paid steward to home-ready member.
+                  From your first desk to paid house host to home-ready.
                 </h3>
               </div>
               <button
@@ -212,19 +212,19 @@ export function LiveWorkOwnSection({
           </div>
         </Reveal>
 
-        {/* Route Founders Banner (free entry, per-corridor scarcity, zero paid wall) */}
+        {/* Founding Members Banner */}
         <Reveal delayMs={150}>
           <div className="rounded-3xl bg-[#111111] text-white p-7 sm:p-10 lg:p-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center relative overflow-hidden">
             <div className="absolute -right-24 -top-24 w-72 h-72 rounded-full bg-[#bb1e07]/25 blur-3xl pointer-events-none" />
             <div className="lg:col-span-7 relative z-10 space-y-4">
               <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#FFF000]">
-                Route Founders · 500 spots per corridor
+                Founding Members · 500 spots per region
               </p>
               <h3 className="font-display text-3xl sm:text-[2.5rem] font-bold tracking-[-0.025em] leading-[1.08]">
-                No annual fee. Build first. Own alongside us.
+                No annual fee. Move in early. Grow alongside us.
               </h3>
               <p className="text-sm sm:text-base text-white/80 leading-relaxed max-w-2xl">
-                Pay only when you stay or work — no separate yearly membership paywall. Your Passport Card and Rent-to-Earn™ ledger activate on your first pass or stay, and the first 500 Route Founders in each of our 10 global regions get priority booking, locked early rates, and a 1:1 Year-1 match on co-op credits.
+                Pay only when you stay or work — no yearly membership fee. Your Passport Card and Rent-to-Earn™ savings begin on your first stay, and the first 500 Founding Members in each of our 10 regions get early booking priority, locked early rates, and a 1:1 Year-1 savings match.
               </p>
               <div className="flex flex-wrap items-center gap-3 pt-2">
                 <button
@@ -248,9 +248,9 @@ export function LiveWorkOwnSection({
 
             <div className="lg:col-span-5 relative z-10 grid grid-cols-2 gap-3">
               {[
-                { value: 'None', label: 'Annual paywall' },
-                { value: '500', label: 'Founders per corridor' },
-                { value: '1:1', label: 'Year-1 escrow match' },
+                { value: 'None', label: 'Annual fee' },
+                { value: '500', label: 'Founders per region' },
+                { value: '1:1', label: 'Year-1 savings match' },
                 { value: '10', label: 'Global regions' },
               ].map((stat) => (
                 <div

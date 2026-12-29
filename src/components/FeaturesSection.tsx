@@ -11,13 +11,13 @@ const EXTRA_RESIDENT_FEATURES = [
   {
     id: 'passport',
     title: 'Ollur Passport Card',
-    subtitle: 'One Visa/Mastercard that doubles as your NFC room key — no app needed',
+    subtitle: 'One payment card that doubles as your tap-to-enter room key — no app needed',
     imageUrl: OLLUR_MEDIA.passportNfc,
   },
   {
     id: 'credits',
     title: 'Stay Credits (5–10%)',
-    subtitle: 'Earn credits on every stay and swipe — redeem for beds, meals and travel',
+    subtitle: 'Earn credits on every stay and tap — redeem for beds, meals and travel',
     imageUrl: OLLUR_MEDIA.rooftopWellness,
   },
   {
@@ -29,7 +29,7 @@ const EXTRA_RESIDENT_FEATURES = [
   {
     id: 'security',
     title: '24/7 security & house lead',
-    subtitle: 'A house lead lives on site with NFC access control and round-the-clock care',
+    subtitle: 'A house lead lives on site with tap-to-enter doors and round-the-clock care',
     imageUrl: OLLUR_MEDIA.privateEnsuite,
   },
   {
@@ -40,8 +40,8 @@ const EXTRA_RESIDENT_FEATURES = [
   },
   {
     id: 'events',
-    title: 'Cohorts & demo days',
-    subtitle: 'Evening study groups, guest builders and global seasonal sprint retreats',
+    title: 'Study groups & demo nights',
+    subtitle: 'Evening workshops, guest builders and shared Sunday dinners',
     imageUrl: OLLUR_MEDIA.heroDining,
   },
 ];
@@ -50,17 +50,17 @@ export function FeaturesSection({ onBookNow }: FeaturesSectionProps) {
   const allItems = [...AMENITIES, ...EXTRA_RESIDENT_FEATURES];
 
   return (
-    <section id="included" className="bg-white py-16 sm:py-24">
+    <section id="included" className="bg-white py-12 sm:py-16">
       <div className="max-w-[1720px] mx-auto px-5 sm:px-8 xl:px-12">
         <Reveal>
-          <div className="border-t border-[#111111]/40 pt-4 mb-10 flex flex-wrap items-center gap-x-6 gap-y-1 text-[11px] font-bold uppercase tracking-[0.12em] text-[#201F1F]">
+          <div className="border-t border-[#111111]/40 pt-4 mb-6 flex flex-wrap items-center gap-x-6 gap-y-1 text-[11px] font-bold uppercase tracking-[0.12em] text-[#201F1F]">
             <span className="inline-flex items-center gap-2">
               <span className="w-1.5 h-1.5 rounded-full bg-[#111111]" aria-hidden="true" />
               What’s included in the rent
             </span>
           </div>
 
-          <h2 className="font-display text-3xl sm:text-[2.65rem] font-bold tracking-[-0.03em] text-[#111111] mb-10">
+          <h2 className="font-display text-3xl sm:text-[2.5rem] font-bold tracking-[-0.03em] text-[#111111] mb-8">
             What’s included in one membership
           </h2>
         </Reveal>

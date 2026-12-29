@@ -51,7 +51,9 @@ import type { CountryFilter, Property, RoomOption } from '../types';
 import { ResilientImage } from './ResilientImage';
 import { ReviewsSection } from './ReviewsSection';
 import { EventsCalendar } from './EventsCalendar';
+import { VirtualTourGallery } from './VirtualTourGallery';
 import { BuildingSketch } from './BuildingSketch';
+import { DottedAvatar } from './DottedAvatar';
 import { Reveal } from './Reveal';
 
 interface LocationDetailPageProps {
@@ -153,7 +155,8 @@ export function LocationDetailPage({
   const [openFaqId, setOpenFaqId] = useState<string | null>(null);
   const [lightboxUrl, setLightboxUrl] = useState<string | null>(null);
   const [floorPlanRoom, setFloorPlanRoom] = useState<{ name: string; url: string } | null>(null);
-  const [tour360Modal, setTour360Modal] = useState<{ title: string; url: string } | null>(null);
+  const [tour360Modal, setTour360Modal] = useState<{ title: string; photos: string[] } | null>(null);
+  const [roomGalleryMode, setRoomGalleryMode] = useState<'photos' | '360'>('photos');
   const [copiedTour, setCopiedTour] = useState(false);
   const [otherCountry, setOtherCountry] = useState<CountryFilter>('All');
 
@@ -516,6 +519,7 @@ export function LocationDetailPage({
                       onClick={() => {
                         setSelectedRoomIdx(idx);
                         setRoomPhotoOffset(0);
+                        setRoomGalleryMode('photos');
                       }}
                       className={`group w-full py-5 flex items-center gap-4 text-left transition-all duration-200 cursor-pointer ${
                         isSelected ? 'text-[#111111]' : 'text-[#201F1F] hover:text-[#bb1e07]'
@@ -572,78 +576,141 @@ export function LocationDetailPage({
                 key={activeRoom.id}
                 className="animate-panel-swap bg-[#F0EFEA] rounded-[20px] overflow-hidden border border-black/[0.06]"
               >
-                {/* Split 2-Photo Edge-to-Edge Gallery */}
+                {/* Split 2-Photo Edge-to-Edge Gallery OR Live 360° Virtual Tour */}
                 <div className="relative bg-white">
-                  <div className="grid grid-cols-1 sm:grid-cols-[1.58fr_1fr] gap-2">
-                    {[0, 1].map((slot) => {
-                      const photoIdx = (slot + roomPhotoOffset) % activeRoom.photos.length;
-                      const url = activeRoom.photos[photoIdx];
-                      return (
-                        <button
-                          key={`${activeRoom.id}-slot-${slot}-${photoIdx}`}
-                          type="button"
-                          onClick={() => setLightboxUrl(url)}
-                          className={`h-[260px] sm:h-[400px] lg:h-[470px] overflow-hidden bg-[#E5E3DF] cursor-pointer group ${
-                            slot === 1 ? 'hidden sm:block rounded-tr-[20px]' : 'rounded-tl-[20px]'
-                          }`}
-                        >
-                          <ResilientImage
-                            src={url}
-                            alt={`${activeRoom.name} photo ${photoIdx + 1}`}
-                            className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500 ease-out"
-                          />
-                        </button>
-                      );
-                    })}
-                  </div>
-
-                  {/* Floating Badge(s) Top-Left */}
-                  {activeRoom.badges && activeRoom.badges.length > 0 && (
-                    <div className="absolute top-4 left-4 z-10 flex flex-col items-start gap-2 pointer-events-none">
-                      {activeRoom.badges.map((b) => (
-                        <span
-                          key={b.text}
-                          className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/95 text-[#111111] text-[12px] font-semibold shadow-sm backdrop-blur-xs"
-                        >
-                          <span
-                            className={`w-2 h-2 rounded-full ${
-                              b.tone === 'red' ? 'bg-[#bb1e07]' : 'bg-[#0aa3a9]'
-                            }`}
-                            aria-hidden="true"
-                          />
-                          {b.text}
-                        </span>
-                      ))}
-                    </div>
-                  )}
-
-                  {/* Gallery Navigation Arrows */}
-                  {activeRoom.photos.length > 1 && (
+                  {roomGalleryMode === '360' ? (
+                    <VirtualTourGallery
+                      roomName={activeRoom.name}
+                      propertyName={property.name}
+                      roomPhotos={activeRoom.photos}
+                      compact
+                      onExpand={() =>
+                        setTour360Modal({
+                          title: `${activeRoom.name} — 360° Virtual Tour`,
+                          photos: activeRoom.photos,
+                        })
+                      }
+                    />
+                  ) : (
                     <>
-                      <button
-                        type="button"
-                        aria-label="Previous room photo"
-                        onClick={() =>
-                          setRoomPhotoOffset(
-                            (prev) => (prev - 1 + activeRoom.photos.length) % activeRoom.photos.length
-                          )
-                        }
-                        className="absolute left-3.5 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-white/85 hover:bg-white text-[#111111] shadow-md flex items-center justify-center transition-all duration-200 hover:scale-105 cursor-pointer"
-                      >
-                        <ChevronLeft className="w-5 h-5" />
-                      </button>
-                      <button
-                        type="button"
-                        aria-label="Next room photo"
-                        onClick={() =>
-                          setRoomPhotoOffset((prev) => (prev + 1) % activeRoom.photos.length)
-                        }
-                        className="absolute right-3.5 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-white/85 hover:bg-white text-[#111111] shadow-md flex items-center justify-center transition-all duration-200 hover:scale-105 cursor-pointer"
-                      >
-                        <ChevronRight className="w-5 h-5" />
-                      </button>
+                      <div className="grid grid-cols-1 sm:grid-cols-[1.58fr_1fr] gap-2">
+                        {[0, 1].map((slot) => {
+                          const photoIdx = (slot + roomPhotoOffset) % activeRoom.photos.length;
+                          const url = activeRoom.photos[photoIdx];
+                          return (
+                            <button
+                              key={`${activeRoom.id}-slot-${slot}-${photoIdx}`}
+                              type="button"
+                              onClick={() => setLightboxUrl(url)}
+                              className={`h-[260px] sm:h-[400px] lg:h-[470px] overflow-hidden bg-[#E5E3DF] cursor-pointer group ${
+                                slot === 1 ? 'hidden sm:block rounded-tr-[20px]' : 'rounded-tl-[20px]'
+                              }`}
+                            >
+                              <ResilientImage
+                                src={url}
+                                alt={`${activeRoom.name} photo ${photoIdx + 1}`}
+                                className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500 ease-out"
+                              />
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                      {/* Floating Badge(s) Top-Left */}
+                      {activeRoom.badges && activeRoom.badges.length > 0 && (
+                        <div className="absolute top-4 left-4 z-10 flex flex-col items-start gap-2 pointer-events-none">
+                          {activeRoom.badges.map((b) => (
+                            <span
+                              key={b.text}
+                              className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/95 text-[#111111] text-[12px] font-semibold shadow-sm backdrop-blur-xs"
+                            >
+                              <span
+                                className={`w-2 h-2 rounded-full ${
+                                  b.tone === 'red' ? 'bg-[#bb1e07]' : 'bg-[#0aa3a9]'
+                                }`}
+                                aria-hidden="true"
+                              />
+                              {b.text}
+                            </span>
+                          ))}
+                        </div>
+                      )}
+
+                      {/* Gallery Navigation Arrows */}
+                      {activeRoom.photos.length > 1 && (
+                        <>
+                          <button
+                            type="button"
+                            aria-label="Previous room photo"
+                            onClick={() =>
+                              setRoomPhotoOffset(
+                                (prev) => (prev - 1 + activeRoom.photos.length) % activeRoom.photos.length
+                              )
+                            }
+                            className="absolute left-3.5 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-white/85 hover:bg-white text-[#111111] shadow-md flex items-center justify-center transition-all duration-200 hover:scale-105 cursor-pointer"
+                          >
+                            <ChevronLeft className="w-5 h-5" />
+                          </button>
+                          <button
+                            type="button"
+                            aria-label="Next room photo"
+                            onClick={() =>
+                              setRoomPhotoOffset((prev) => (prev + 1) % activeRoom.photos.length)
+                            }
+                            className="absolute right-3.5 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-white/85 hover:bg-white text-[#111111] shadow-md flex items-center justify-center transition-all duration-200 hover:scale-105 cursor-pointer"
+                          >
+                            <ChevronRight className="w-5 h-5" />
+                          </button>
+                        </>
+                      )}
                     </>
                   )}
+
+                  {/* Inline Photos / 360° Virtual Tour Switcher */}
+                  <div className="px-4 py-2.5 bg-white border-b border-black/[0.06] flex flex-wrap items-center justify-between gap-2">
+                    <div
+                      role="group"
+                      aria-label="Room media view"
+                      className="inline-flex items-center gap-1 rounded-full bg-[#F0EFEA] p-1"
+                    >
+                      <button
+                        type="button"
+                        onClick={() => setRoomGalleryMode('photos')}
+                        className={`px-3.5 py-1 rounded-full text-[11px] font-bold transition-colors cursor-pointer ${
+                          roomGalleryMode === 'photos'
+                            ? 'bg-[#111111] text-white'
+                            : 'text-[#3F3C39] hover:text-[#111111]'
+                        }`}
+                      >
+                        Photos ({activeRoom.photos.length})
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setRoomGalleryMode('360')}
+                        className={`inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-[11px] font-bold transition-colors cursor-pointer ${
+                          roomGalleryMode === '360'
+                            ? 'bg-[#111111] text-[#B7FFBF]'
+                            : 'text-[#3F3C39] hover:text-[#111111]'
+                        }`}
+                      >
+                        <Compass className="w-3.5 h-3.5" />
+                        360° Virtual Tour
+                      </button>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setTour360Modal({
+                          title: `${activeRoom.name} — 360° Virtual Tour`,
+                          photos: activeRoom.photos,
+                        })
+                      }
+                      className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#077b80] hover:underline cursor-pointer"
+                    >
+                      <Maximize2 className="w-3.5 h-3.5" />
+                      Fullscreen tour
+                    </button>
+                  </div>
                 </div>
 
                 {/* Room Specs & Actions */}
@@ -698,20 +765,19 @@ export function LocationDetailPage({
                         <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" />
                       </button>
 
-                      {activeRoom.tour360Url && (
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setTour360Modal({
-                              title: `${activeRoom.name} — 360° Tour`,
-                              url: activeRoom.tour360Url!,
-                            })
-                          }
-                          className="px-6 py-3.5 rounded-full border border-black/20 bg-transparent hover:bg-white text-[12px] font-bold uppercase tracking-[0.06em] text-[#111111] transition-colors cursor-pointer"
-                        >
-                          View in 360°
-                        </button>
-                      )}
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setTour360Modal({
+                            title: `${activeRoom.name} — 360° Virtual Tour`,
+                            photos: activeRoom.photos,
+                          })
+                        }
+                        className="inline-flex items-center gap-1.5 px-6 py-3.5 rounded-full border border-black/20 bg-transparent hover:bg-white text-[12px] font-bold uppercase tracking-[0.06em] text-[#111111] transition-colors cursor-pointer"
+                      >
+                        <Compass className="w-3.5 h-3.5 text-[#0aa3a9]" />
+                        View in 360°
+                      </button>
 
                       {activeRoom.floorPlanUrl && (
                         <button
@@ -910,16 +976,12 @@ export function LocationDetailPage({
               <div className="absolute inset-0 bg-black/25 flex items-center justify-center">
                 <button
                   type="button"
-                  onClick={() => {
-                    if (detail.sharedSpaceTourUrl) {
-                      setTour360Modal({
-                        title: detail.sharedSpaceTitle,
-                        url: detail.sharedSpaceTourUrl,
-                      });
-                    } else {
-                      setLightboxUrl(detail.sharedSpacePreviewUrl);
-                    }
-                  }}
+                  onClick={() =>
+                    setTour360Modal({
+                      title: detail.sharedSpaceTitle,
+                      photos: [detail.sharedSpacePreviewUrl, ...activeRoom.photos],
+                    })
+                  }
                   aria-label="Launch 3D tour of shared spaces"
                   className="w-16 h-16 rounded-full bg-white/95 hover:bg-[#bb1e07] text-[#111111] hover:text-white shadow-xl flex items-center justify-center transition-colors cursor-pointer"
                 >
@@ -1499,13 +1561,12 @@ export function LocationDetailPage({
             {detail.managers.map((m) => (
               <div key={m.name} className="py-6 first:pt-0 grid grid-cols-1 sm:grid-cols-12 gap-6 items-start">
                 <div className="sm:col-span-4">
-                  <div className="aspect-[4/4.2] rounded-xl overflow-hidden bg-[#EFEEEA]">
-                    <ResilientImage
-                      src={m.photoUrl}
-                      alt={`${m.name} — ${m.role}`}
-                      className="w-full h-full object-cover object-top"
-                    />
-                  </div>
+                  <DottedAvatar
+                    name={m.name}
+                    photoUrl={m.photoUrl}
+                    tone={m.avatarTone || 'stone'}
+                    alt={`${m.name} — ${m.role}`}
+                  />
                 </div>
                 <div className="sm:col-span-8 space-y-3">
                   <div>
@@ -1800,39 +1861,25 @@ export function LocationDetailPage({
         </div>
       )}
 
-      {/* 360° Matterport Tour Modal */}
+      {/* 360° Interactive Virtual Tour Modal */}
       {tour360Modal && (
         <div
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6"
           onClick={() => setTour360Modal(null)}
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="bg-white rounded-2xl max-w-5xl w-full overflow-hidden shadow-2xl"
+            className="w-full max-w-5xl"
           >
-            <div className="px-5 py-3.5 border-b border-[#EFEEEA] flex items-center justify-between">
-              <h3 className="font-display text-base font-bold text-[#111111]">
-                {tour360Modal.title}
-              </h3>
-              <button
-                type="button"
-                aria-label="Close 360 tour"
-                onClick={() => setTour360Modal(null)}
-                className="w-8 h-8 rounded-full bg-[#F6F5F1] hover:bg-[#EFEEEA] flex items-center justify-center cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <div className="aspect-[16/9] w-full bg-[#201F1F]">
-              <iframe
-                title={tour360Modal.title}
-                src={tour360Modal.url}
-                allowFullScreen
-                className="w-full h-full border-0"
-              />
-            </div>
+            <VirtualTourGallery
+              roomName={tour360Modal.title}
+              propertyName={property.name}
+              roomPhotos={tour360Modal.photos}
+              compact={false}
+              onCloseModal={() => setTour360Modal(null)}
+            />
           </div>
         </div>
       )}

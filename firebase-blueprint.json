@@ -2,7 +2,7 @@
   "entities": {
     "UserProfile": {
       "title": "UserProfile",
-      "description": "Private resident profile document keyed by Firebase Auth UID.",
+      "description": "Private resident profile, reminder preferences, and ID verification status keyed by Firebase Auth UID.",
       "type": "object",
       "properties": {
         "uid": {
@@ -32,8 +32,40 @@
         },
         "preferredCountry": {
           "type": "string",
-          "enum": ["All", "Denmark", "Germany", "Poland", "Sweden"],
-          "description": "Preferred Basecamp country."
+          "enum": [
+            "All", "East Africa", "West & Central Africa", "Southern Africa & Sahel",
+            "North Africa & Middle East", "Hanseatic & Northern Europe",
+            "Mediterranean & Atlantic", "South Asia", "Southeast Asia",
+            "East Asia", "Americas"
+          ],
+          "description": "Preferred Ollur region."
+        },
+        "notifyEmail": {
+          "type": "boolean",
+          "description": "Whether resident opted in to email reminders."
+        },
+        "notifyWhatsapp": {
+          "type": "boolean",
+          "description": "Whether resident opted in to WhatsApp reminders."
+        },
+        "whatsappNumber": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "Optional WhatsApp number for stay and event reminders."
+        },
+        "verificationStatus": {
+          "type": "string",
+          "enum": ["unverified", "submitted", "verified"],
+          "description": "ID verification workflow status; only admins can set verified."
+        },
+        "idDocumentType": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "Type of ID selected for verification (e.g. National ID, Passport, Student ID)."
+        },
+        "passportCardRequested": {
+          "type": "boolean",
+          "description": "Whether resident requested a physical Ollur Passport Card."
         },
         "createdAt": {
           "type": "string",
@@ -50,379 +82,11 @@
     },
     "Booking": {
       "title": "Booking",
-      "description": "Student accommodation, hotel room, or short stay reservation.",
+      "description": "Pod, room, pass, or short stay reservation with payment preference reference.",
       "type": "object",
       "properties": {
-        "userId": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 128,
-          "pattern": "^[a-zA-Z0-9_\\-]+$",
-          "description": "Owner Firebase Auth UID."
-        },
-        "bookingRef": {
-          "type": "string",
-          "minLength": 6,
-          "maxLength": 24,
-          "pattern": "^[A-Z0-9\\-]+$",
-          "description": "Human-readable booking reference."
-        },
-        "propertyCode": {
-          "type": "string",
-          "enum": [
-            "CPH2", "CPH3", "AAR", "MAL",
-            "WWEN", "WWOL", "LDZ1", "LDZ2", "KAT", "KRK", "WRO",
-            "PROT", "LEI", "DTM", "PC", "WRO-H"
-          ],
-          "description": "Basecamp property identifier code."
-        },
-        "propertyName": {
-          "type": "string",
-          "minLength": 2,
-          "maxLength": 80,
-          "description": "Display name of the Basecamp location."
-        },
-        "country": {
-          "type": "string",
-          "enum": ["Denmark", "Germany", "Poland", "Sweden"],
-          "description": "Country of the location."
-        },
-        "stayType": {
-          "type": "string",
-          "enum": ["student", "hotel", "short-stay"],
-          "description": "Reservation category."
-        },
-        "roomType": {
-          "type": "string",
-          "minLength": 2,
-          "maxLength": 80,
-          "description": "Selected room configuration name."
-        },
-        "checkIn": {
-          "type": "string",
-          "minLength": 10,
-          "maxLength": 10,
-          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
-          "description": "Check-in date (YYYY-MM-DD)."
-        },
-        "checkOut": {
-          "type": "string",
-          "minLength": 10,
-          "maxLength": 10,
-          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
-          "description": "Check-out date (YYYY-MM-DD)."
-        },
-        "guests": {
-          "type": "integer",
-          "description": "Number of guests (1-4)."
-        },
-        "promoCode": {
-          "type": "string",
-          "maxLength": 32,
-          "description": "Optional promo code applied."
-        },
-        "discountAmount": {
-          "type": "number",
-          "description": "Discount amount applied in reservation currency."
-        },
-        "totalPrice": {
-          "type": "number",
-          "description": "Total reservation price after discount."
-        },
-        "currency": {
-          "type": "string",
-          "enum": ["EUR", "PLN", "DKK", "SEK"],
-          "description": "Reservation currency code."
-        },
-        "guestName": {
-          "type": "string",
-          "minLength": 2,
-          "maxLength": 120,
-          "description": "Primary resident or guest name."
-        },
-        "guestEmail": {
-          "type": "string",
-          "format": "email",
-          "minLength": 3,
-          "maxLength": 160,
-          "description": "Primary resident or guest email."
-        },
-        "guestPhone": {
-          "type": "string",
-          "maxLength": 40,
-          "description": "Optional phone number."
-        },
-        "notes": {
-          "type": "string",
-          "maxLength": 600,
-          "description": "Optional resident notes or arrival requests."
-        },
-        "status": {
-          "type": "string",
-          "enum": ["confirmed", "pending", "cancelled"],
-          "description": "Reservation status; cancelled is terminal for owners."
-        },
-        "createdAt": {
-          "type": "string",
-          "format": "date-time",
-          "description": "Server creation timestamp."
-        },
-        "updatedAt": {
-          "type": "string",
-          "format": "date-time",
-          "description": "Server update timestamp."
-        }
-      },
-      "required": [
-        "userId", "bookingRef", "propertyCode", "propertyName", "country",
-        "stayType", "roomType", "checkIn", "checkOut", "guests",
-        "discountAmount", "totalPrice", "currency",
-        "guestName", "guestEmail", "status", "createdAt", "updatedAt"
-      ]
-    },
-    "WaitingListEntry": {
-      "title": "WaitingListEntry",
-      "description": "Waiting list request for full or upcoming Basecamp residences.",
-      "type": "object",
-      "properties": {
-        "userId": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 128,
-          "pattern": "^[a-zA-Z0-9_\\-]+$",
-          "description": "Owner Firebase Auth UID."
-        },
-        "propertyCode": {
-          "type": "string",
-          "enum": [
-            "CPH2", "CPH3", "AAR", "MAL",
-            "WWEN", "WWOL", "LDZ1", "LDZ2", "KAT", "KRK", "WRO",
-            "PROT", "LEI", "DTM", "PC", "WRO-H"
-          ],
-          "description": "Requested property code."
-        },
-        "propertyName": {
-          "type": "string",
-          "minLength": 2,
-          "maxLength": 80,
-          "description": "Requested property display name."
-        },
-        "country": {
-          "type": "string",
-          "enum": ["Denmark", "Germany", "Poland", "Sweden"],
-          "description": "Country of the requested property."
-        },
-        "stayType": {
-          "type": "string",
-          "enum": ["student", "hotel", "short-stay"],
-          "description": "Stay category."
-        },
-        "roomType": {
-          "type": "string",
-          "minLength": 2,
-          "maxLength": 80,
-          "description": "Preferred room type."
-        },
-        "preferredMoveIn": {
-          "type": "string",
-          "minLength": 10,
-          "maxLength": 10,
-          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
-          "description": "Target move-in date (YYYY-MM-DD)."
-        },
-        "guestName": {
-          "type": "string",
-          "minLength": 2,
-          "maxLength": 120,
-          "description": "Applicant full name."
-        },
-        "guestEmail": {
-          "type": "string",
-          "format": "email",
-          "minLength": 3,
-          "maxLength": 160,
-          "description": "Applicant email address."
-        },
-        "guestPhone": {
-          "type": "string",
-          "maxLength": 40,
-          "description": "Optional phone number."
-        },
-        "notes": {
-          "type": "string",
-          "maxLength": 500,
-          "description": "Optional preferences or university details."
-        },
-        "status": {
-          "type": "string",
-          "enum": ["active", "notified", "withdrawn"],
-          "description": "Waitlist status; withdrawn is terminal for owners."
-        },
-        "createdAt": {
-          "type": "string",
-          "format": "date-time",
-          "description": "Server creation timestamp."
-        },
-        "updatedAt": {
-          "type": "string",
-          "format": "date-time",
-          "description": "Server update timestamp."
-        }
-      },
-      "required": [
-        "userId", "propertyCode", "propertyName", "country", "stayType",
-        "roomType", "preferredMoveIn", "guestName", "guestEmail",
-        "status", "createdAt", "updatedAt"
-      ]
-    },
-    "Inquiry": {
-      "title": "Inquiry",
-      "description": "Customer support or leasing inquiry submitted by a verified user.",
-      "type": "object",
-      "properties": {
-        "userId": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 128,
-          "pattern": "^[a-zA-Z0-9_\\-]+$",
-          "description": "Owner Firebase Auth UID."
-        },
-        "name": {
-          "type": "string",
-          "minLength": 2,
-          "maxLength": 120,
-          "description": "Sender full name."
-        },
-        "email": {
-          "type": "string",
-          "format": "email",
-          "minLength": 3,
-          "maxLength": 160,
-          "description": "Sender email address."
-        },
-        "topic": {
-          "type": "string",
-          "enum": ["student-booking", "hotel-stay", "short-stay", "tours", "general"],
-          "description": "Inquiry subject category."
-        },
-        "locationCode": {
-          "type": "string",
-          "maxLength": 20,
-          "description": "Optional location code."
-        },
-        "message": {
-          "type": "string",
-          "minLength": 10,
-          "maxLength": 1200,
-          "description": "Inquiry message body."
-        },
-        "status": {
-          "type": "string",
-          "enum": ["open", "resolved"],
-          "description": "Inquiry handling status."
-        },
-        "createdAt": {
-          "type": "string",
-          "format": "date-time",
-          "description": "Server creation timestamp."
-        },
-        "updatedAt": {
-          "type": "string",
-          "format": "date-time",
-          "description": "Server update timestamp."
-        }
-      },
-      "required": ["userId", "name", "email", "topic", "message", "status", "createdAt", "updatedAt"]
-    },
-    "Review": {
-      "title": "Review",
-      "description": "Public resident review (strictly excludes PII such as email or phone).",
-      "type": "object",
-      "properties": {
-        "userId": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 128,
-          "pattern": "^[a-zA-Z0-9_\\-]+$",
-          "description": "Author Firebase Auth UID."
-        },
-        "authorName": {
-          "type": "string",
-          "minLength": 2,
-          "maxLength": 80,
-          "description": "Public reviewer display name."
-        },
-        "locationCode": {
-          "type": "string",
-          "enum": [
-            "CPH2", "CPH3", "AAR", "MAL",
-            "WWEN", "WWOL", "LDZ1", "LDZ2", "KAT", "KRK", "WRO",
-            "PROT", "LEI", "DTM", "PC", "WRO-H"
-          ],
-          "description": "Reviewed property code."
-        },
-        "locationName": {
-          "type": "string",
-          "minLength": 2,
-          "maxLength": 80,
-          "description": "Reviewed property display name."
-        },
-        "rating": {
-          "type": "integer",
-          "description": "Star rating from 1 to 5."
-        },
-        "language": {
-          "type": "string",
-          "enum": ["en", "pl", "de", "da", "es"],
-          "description": "Review language code."
-        },
-        "stayPeriod": {
-          "type": "string",
-          "minLength": 2,
-          "maxLength": 40,
-          "description": "Resident stay timeframe label."
-        },
-        "comment": {
-          "type": "string",
-          "minLength": 8,
-          "maxLength": 800,
-          "description": "Public review text."
-        },
-        "createdAt": {
-          "type": "string",
-          "format": "date-time",
-          "description": "Server creation timestamp."
-        },
-        "updatedAt": {
-          "type": "string",
-          "format": "date-time",
-          "description": "Server update timestamp."
-        }
-      },
-      "required": [
-        "userId", "authorName", "locationCode", "locationName",
-        "rating", "language", "stayPeriod", "comment", "createdAt", "updatedAt"
-      ]
-    },
-    "EventRsvp": {
-      "title": "EventRsvp",
-      "description": "Private resident RSVP for a house workshop, hackathon, social dinner, or field outing, keyed deterministically by {userId}_{eventId}.",
-      "type": "object",
-      "properties": {
-        "userId": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 128,
-          "pattern": "^[a-zA-Z0-9_\\-]+$",
-          "description": "Owner Firebase Auth UID."
-        },
-        "eventId": {
-          "type": "string",
-          "minLength": 4,
-          "maxLength": 96,
-          "pattern": "^[a-zA-Z0-9_\\-]+$",
-          "description": "Deterministic community event identifier."
-        },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "bookingRef": { "type": "string", "minLength": 6, "maxLength": 24, "pattern": "^[A-Z0-9\\-]+$" },
         "propertyCode": {
           "type": "string",
           "enum": [
@@ -435,81 +99,335 @@
             "BLR", "BOM", "CMB",
             "SIN", "CGK", "SGN", "BKK",
             "TYO", "SEL", "TPE",
-            "AUS", "NYC", "MDE", "GRU",
-            "CPH2", "CPH3", "AAR", "MAL",
-            "WWEN", "WWOL", "LDZ1", "LDZ2", "KAT", "KRK", "WRO",
-            "PROT", "LEI", "DTM", "PC", "WRO-H"
-          ],
-          "description": "Host outpost property identifier code."
+            "AUS", "NYC", "MDE", "GRU"
+          ]
         },
-        "propertyName": {
+        "propertyName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "country": {
           "type": "string",
-          "minLength": 2,
-          "maxLength": 80,
-          "description": "Display name of the host outpost."
+          "enum": [
+            "East Africa", "West & Central Africa", "Southern Africa & Sahel",
+            "North Africa & Middle East", "Hanseatic & Northern Europe",
+            "Mediterranean & Atlantic", "South Asia", "Southeast Asia",
+            "East Asia", "Americas"
+          ]
         },
-        "eventTitle": {
+        "stayType": { "type": "string", "enum": ["student", "hotel", "short-stay"] },
+        "roomType": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "checkIn": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "checkOut": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "guests": { "type": "integer" },
+        "promoCode": { "type": "string", "maxLength": 32 },
+        "discountAmount": { "type": "number" },
+        "totalPrice": { "type": "number" },
+        "currency": {
           "type": "string",
-          "minLength": 3,
-          "maxLength": 120,
-          "description": "Title of the event."
+          "enum": [
+            "USD", "UGX", "KES", "RWF", "TZS", "NGN", "GHS", "XOF", "ZAR", "EGP",
+            "AED", "GBP", "EUR", "INR", "SGD", "IDR", "JPY", "KRW", "BRL", "COP"
+          ]
         },
-        "category": {
+        "guestName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "guestEmail": { "type": "string", "format": "email", "minLength": 3, "maxLength": 160 },
+        "guestPhone": { "type": "string", "maxLength": 40 },
+        "notes": { "type": "string", "maxLength": 600 },
+        "paymentMethod": { "type": "string", "enum": ["momo", "mpesa", "card", "bank", "arrival"] },
+        "paymentStatus": { "type": "string", "enum": ["pending_settlement", "pay_on_arrival", "verified"] },
+        "paymentRef": { "type": "string", "maxLength": 48 },
+        "status": { "type": "string", "enum": ["confirmed", "pending", "cancelled"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId", "bookingRef", "propertyCode", "propertyName", "country",
+        "stayType", "roomType", "checkIn", "checkOut", "guests",
+        "discountAmount", "totalPrice", "currency",
+        "guestName", "guestEmail", "status", "createdAt", "updatedAt"
+      ]
+    },
+    "WaitingListEntry": {
+      "title": "WaitingListEntry",
+      "description": "Waiting list request for full or upcoming Ollur houses.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "propertyCode": {
           "type": "string",
-          "enum": ["workshop", "hackathon", "dinner", "field"],
-          "description": "Event programming category."
+          "enum": [
+            "KLA", "KLA2", "ZNZ", "NBO", "MBA", "KGL", "DAR",
+            "LOS", "ABV", "ACC", "ABJ", "DKR", "FIH",
+            "CPT", "JNB", "LUN", "BKO", "OUA",
+            "CAI", "CMN", "DXB", "AMM",
+            "HAM", "TLL", "RTM", "LON",
+            "LIS", "OPO", "BCN",
+            "BLR", "BOM", "CMB",
+            "SIN", "CGK", "SGN", "BKK",
+            "TYO", "SEL", "TPE",
+            "AUS", "NYC", "MDE", "GRU"
+          ]
         },
-        "eventDate": {
+        "propertyName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "country": {
           "type": "string",
-          "minLength": 10,
-          "maxLength": 10,
-          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
-          "description": "Scheduled local date (YYYY-MM-DD)."
+          "enum": [
+            "East Africa", "West & Central Africa", "Southern Africa & Sahel",
+            "North Africa & Middle East", "Hanseatic & Northern Europe",
+            "Mediterranean & Atlantic", "South Asia", "Southeast Asia",
+            "East Asia", "Americas"
+          ]
         },
-        "startTime": {
+        "stayType": { "type": "string", "enum": ["student", "hotel", "short-stay"] },
+        "roomType": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "preferredMoveIn": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "guestName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "guestEmail": { "type": "string", "format": "email", "minLength": 3, "maxLength": 160 },
+        "guestPhone": { "type": "string", "maxLength": 40 },
+        "notes": { "type": "string", "maxLength": 500 },
+        "status": { "type": "string", "enum": ["active", "notified", "withdrawn"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId", "propertyCode", "propertyName", "country", "stayType",
+        "roomType", "preferredMoveIn", "guestName", "guestEmail",
+        "status", "createdAt", "updatedAt"
+      ]
+    },
+    "Inquiry": {
+      "title": "Inquiry",
+      "description": "Tour request or support message submitted by a verified user.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "minLength": 3, "maxLength": 160 },
+        "topic": { "type": "string", "enum": ["student-booking", "hotel-stay", "short-stay", "tours", "general"] },
+        "locationCode": { "type": "string", "maxLength": 20 },
+        "message": { "type": "string", "minLength": 10, "maxLength": 1200 },
+        "status": { "type": "string", "enum": ["open", "resolved"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "name", "email", "topic", "message", "status", "createdAt", "updatedAt"]
+    },
+    "Review": {
+      "title": "Review",
+      "description": "Public resident review (zero PII).",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "locationCode": {
           "type": "string",
-          "minLength": 5,
-          "maxLength": 5,
-          "pattern": "^\\d{2}:\\d{2}$",
-          "description": "Scheduled local start time (HH:MM)."
+          "enum": [
+            "KLA", "KLA2", "ZNZ", "NBO", "MBA", "KGL", "DAR",
+            "LOS", "ABV", "ACC", "ABJ", "DKR", "FIH",
+            "CPT", "JNB", "LUN", "BKO", "OUA",
+            "CAI", "CMN", "DXB", "AMM",
+            "HAM", "TLL", "RTM", "LON",
+            "LIS", "OPO", "BCN",
+            "BLR", "BOM", "CMB",
+            "SIN", "CGK", "SGN", "BKK",
+            "TYO", "SEL", "TPE",
+            "AUS", "NYC", "MDE", "GRU"
+          ]
         },
-        "locationSpace": {
+        "locationName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "rating": { "type": "integer" },
+        "language": { "type": "string", "enum": ["en", "fr", "sw", "ar", "pt", "es", "de"] },
+        "stayPeriod": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "comment": { "type": "string", "minLength": 8, "maxLength": 800 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId", "authorName", "locationCode", "locationName",
+        "rating", "language", "stayPeriod", "comment", "createdAt", "updatedAt"
+      ]
+    },
+    "EventRsvp": {
+      "title": "EventRsvp",
+      "description": "Private resident RSVP for house workshops, hackathons, dinners, or outings.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "eventId": { "type": "string", "minLength": 4, "maxLength": 96, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "propertyCode": {
           "type": "string",
-          "minLength": 2,
-          "maxLength": 80,
-          "description": "Room or outdoor space inside the house."
+          "enum": [
+            "KLA", "KLA2", "ZNZ", "NBO", "MBA", "KGL", "DAR",
+            "LOS", "ABV", "ACC", "ABJ", "DKR", "FIH",
+            "CPT", "JNB", "LUN", "BKO", "OUA",
+            "CAI", "CMN", "DXB", "AMM",
+            "HAM", "TLL", "RTM", "LON",
+            "LIS", "OPO", "BCN",
+            "BLR", "BOM", "CMB",
+            "SIN", "CGK", "SGN", "BKK",
+            "TYO", "SEL", "TPE",
+            "AUS", "NYC", "MDE", "GRU"
+          ]
         },
-        "status": {
-          "type": "string",
-          "enum": ["going", "cancelled"],
-          "description": "RSVP status; owners may toggle going and cancelled."
-        },
-        "createdAt": {
-          "type": "string",
-          "format": "date-time",
-          "description": "Server creation timestamp."
-        },
-        "updatedAt": {
-          "type": "string",
-          "format": "date-time",
-          "description": "Server last-updated timestamp."
-        }
+        "propertyName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "eventTitle": { "type": "string", "minLength": 3, "maxLength": 120 },
+        "category": { "type": "string", "enum": ["workshop", "hackathon", "dinner", "field"] },
+        "eventDate": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "startTime": { "type": "string", "minLength": 5, "maxLength": 5, "pattern": "^\\d{2}:\\d{2}$" },
+        "locationSpace": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "status": { "type": "string", "enum": ["going", "cancelled"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
       },
       "required": [
         "userId", "eventId", "propertyCode", "propertyName", "eventTitle",
         "category", "eventDate", "startTime", "locationSpace", "status",
         "createdAt", "updatedAt"
       ]
+    },
+    "CommunityProfile": {
+      "title": "CommunityProfile",
+      "description": "Opt-in resident directory card visible to signed-in members (strictly zero email or phone).",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "homePropertyCode": { "type": "string", "minLength": 2, "maxLength": 10 },
+        "homeCity": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "craft": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "lookingFor": { "type": "string", "enum": ["roommates", "study-group", "cofounder", "friends", "mentoring"] },
+        "bio": { "type": "string", "maxLength": 280 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "displayName", "homePropertyCode", "homeCity", "craft", "lookingFor", "createdAt", "updatedAt"]
+    },
+    "CommunityPost": {
+      "title": "CommunityPost",
+      "description": "Member noticeboard post visible to signed-in members (zero PII).",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "propertyCode": { "type": "string", "minLength": 2, "maxLength": 10 },
+        "topic": { "type": "string", "enum": ["general", "roommate", "study", "event", "marketplace"] },
+        "body": { "type": "string", "minLength": 5, "maxLength": 600 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "authorName", "propertyCode", "topic", "body", "createdAt", "updatedAt"]
+    },
+    "WorkShift": {
+      "title": "WorkShift",
+      "description": "Member help-out shift signup and verified hours log for rent/night credits.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "memberName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "propertyCode": { "type": "string", "minLength": 2, "maxLength": 10 },
+        "propertyName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "role": { "type": "string", "enum": ["hosting", "garden", "solar", "mentoring", "kitchen"] },
+        "shiftDate": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "hours": { "type": "integer" },
+        "notes": { "type": "string", "maxLength": 240 },
+        "status": { "type": "string", "enum": ["scheduled", "completed", "cancelled"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "memberName", "propertyCode", "propertyName", "role", "shiftDate", "hours", "status", "createdAt", "updatedAt"]
+    },
+    "TransferRequest": {
+      "title": "TransferRequest",
+      "description": "Request to move an active reservation to another Ollur house.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "bookingId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "bookingRef": { "type": "string", "minLength": 6, "maxLength": 24, "pattern": "^[A-Z0-9\\-]+$" },
+        "fromPropertyCode": { "type": "string", "minLength": 2, "maxLength": 10 },
+        "toPropertyCode": { "type": "string", "minLength": 2, "maxLength": 10 },
+        "toPropertyName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "preferredDate": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "reason": { "type": "string", "maxLength": 300 },
+        "status": { "type": "string", "enum": ["pending", "approved", "declined"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "bookingId", "bookingRef", "fromPropertyCode", "toPropertyCode", "toPropertyName", "preferredDate", "status", "createdAt", "updatedAt"]
+    },
+    "PropertyListing": {
+      "title": "PropertyListing",
+      "description": "Dedicated property owner submission reviewed in the admin console.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "ownerEmail": { "type": "string", "format": "email", "minLength": 3, "maxLength": 160 },
+        "city": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "region": {
+          "type": "string",
+          "enum": [
+            "East Africa", "West & Central Africa", "Southern Africa & Sahel",
+            "North Africa & Middle East", "Hanseatic & Northern Europe",
+            "Mediterranean & Atlantic", "South Asia", "Southeast Asia",
+            "East Asia", "Americas"
+          ]
+        },
+        "propertyType": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "estimatedBeds": { "type": "integer" },
+        "notes": { "type": "string", "maxLength": 1000 },
+        "adminNote": { "type": "string", "maxLength": 600 },
+        "status": { "type": "string", "enum": ["submitted", "reviewing", "approved", "declined"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "ownerName", "ownerEmail", "city", "region", "propertyType", "estimatedBeds", "status", "createdAt", "updatedAt"]
+    },
+    "InquiryMessage": {
+      "title": "InquiryMessage",
+      "description": "Two-way reply message inside an inquiry thread.",
+      "type": "object",
+      "properties": {
+        "senderId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "senderRole": { "type": "string", "enum": ["member", "admin"] },
+        "body": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["senderId", "senderName", "senderRole", "body", "createdAt"]
+    },
+    "CohortRequest": {
+      "title": "CohortRequest",
+      "description": "Group or university cohort booking request reviewed by admins.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orgName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "contactName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "contactEmail": { "type": "string", "format": "email", "minLength": 3, "maxLength": 160 },
+        "propertyCode": { "type": "string", "minLength": 2, "maxLength": 10 },
+        "propertyName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "groupSize": { "type": "integer" },
+        "preferredMoveIn": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "stayLength": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "notes": { "type": "string", "maxLength": 1000 },
+        "adminNote": { "type": "string", "maxLength": 600 },
+        "status": { "type": "string", "enum": ["submitted", "reviewing", "quoted", "declined"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId", "orgName", "contactName", "contactEmail", "propertyCode", "propertyName",
+        "groupSize", "preferredMoveIn", "stayLength", "status", "createdAt", "updatedAt"
+      ]
     }
   },
   "firestore": {
     "/users/{userId}": {
       "schema": { "$ref": "#/entities/UserProfile" },
-      "description": "Private resident profile keyed by UID."
+      "description": "Private resident profile, preferences, and verification state keyed by UID."
     },
     "/bookings/{bookingId}": {
       "schema": { "$ref": "#/entities/Booking" },
-      "description": "Student, hotel, and short stay bookings scoped to owner UID."
+      "description": "Stay bookings scoped to owner UID."
     },
     "/waitingList/{entryId}": {
       "schema": { "$ref": "#/entities/WaitingListEntry" },
@@ -517,7 +435,11 @@
     },
     "/inquiries/{inquiryId}": {
       "schema": { "$ref": "#/entities/Inquiry" },
-      "description": "Contact inquiries scoped to owner UID."
+      "description": "Tour and support messages scoped to owner UID."
+    },
+    "/inquiries/{inquiryId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/InquiryMessage" },
+      "description": "Two-way reply messages scoped to the parent inquiry owner or admin."
     },
     "/reviews/{reviewId}": {
       "schema": { "$ref": "#/entities/Review" },
@@ -526,6 +448,30 @@
     "/eventRsvps/{rsvpId}": {
       "schema": { "$ref": "#/entities/EventRsvp" },
       "description": "Private resident event RSVPs scoped to owner UID."
+    },
+    "/communityProfiles/{userId}": {
+      "schema": { "$ref": "#/entities/CommunityProfile" },
+      "description": "Opt-in resident directory cards visible to signed-in members."
+    },
+    "/communityPosts/{postId}": {
+      "schema": { "$ref": "#/entities/CommunityPost" },
+      "description": "Member noticeboard feed visible to signed-in members."
+    },
+    "/workShifts/{shiftId}": {
+      "schema": { "$ref": "#/entities/WorkShift" },
+      "description": "Resident help-out shift signups and verified hours."
+    },
+    "/transferRequests/{requestId}": {
+      "schema": { "$ref": "#/entities/TransferRequest" },
+      "description": "City-hop transfer requests between houses."
+    },
+    "/propertyListings/{listingId}": {
+      "schema": { "$ref": "#/entities/PropertyListing" },
+      "description": "Landlord property listing submissions."
+    },
+    "/cohortRequests/{requestId}": {
+      "schema": { "$ref": "#/entities/CohortRequest" },
+      "description": "Group and university cohort booking requests."
     }
   }
 }

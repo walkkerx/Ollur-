@@ -8,12 +8,17 @@ import {
   limit,
   query,
   serverTimestamp,
+  setDoc,
   updateDoc,
   where,
 } from 'firebase/firestore';
 import {
+  ArrowLeft,
+  ArrowLeftRight,
   ArrowRight,
+  Bell,
   BookOpen,
+  Building2,
   Calendar,
   CalendarDays,
   CalendarPlus,
@@ -21,6 +26,7 @@ import {
   Clock,
   Copy,
   CreditCard,
+  FileText,
   Hammer,
   Home,
   KeyRound,
@@ -29,14 +35,16 @@ import {
   LogOut,
   MapPin,
   MessageSquare,
+  Printer,
   ShieldCheck,
   Sparkles,
   TrendingUp,
+  Users,
   Wifi,
   X,
   Zap,
 } from 'lucide-react';
-import { formatMoney } from '../data/properties';
+import { ALL_PROPERTIES, formatMoney } from '../data/properties';
 import {
   downloadEventIcs,
   formatEventDate,
@@ -46,6 +54,7 @@ import {
 import { useLocale } from '../contexts/LocaleContext';
 import {
   db,
+  generateDocId,
   handleFirestoreError,
   isAdminEmail,
   OperationType,
@@ -56,28 +65,46 @@ import type {
   BookingRecord,
   EventRsvpRecord,
   InquiryRecord,
+  PropertyCode,
+  TransferRequestRecord,
   WaitingListRecord,
+  WorkShiftRecord,
 } from '../types';
 import { OllurLogo } from './Navbar';
 import { EventsCalendar } from './EventsCalendar';
+import { CommunityHubTab } from './portal/CommunityHubTab';
+import { AccountVerifyTab } from './portal/AccountVerifyTab';
+import { AdminManageTab } from './portal/AdminManageTab';
+import { MyPropertiesTab } from './portal/MyPropertiesTab';
+import { CohortRequestsTab } from './portal/CohortRequestsTab';
+import { PrintableReceipt } from './portal/PrintableReceipt';
+import { InquiryThreadPanel } from './portal/InquiryThreadPanel';
 
 export type PortalTab =
   | 'overview'
   | 'passport'
   | 'coop'
   | 'events'
+  | 'community'
   | 'bookings'
   | 'waitlist'
   | 'inquiries'
-  | 'guides';
+  | 'properties'
+  | 'cohorts'
+  | 'profile'
+  | 'guides'
+  | 'admin';
 
 interface PortalModalProps {
   open: boolean;
   initialTab: PortalTab;
   user: User | null;
+  mode?: 'modal' | 'page';
   onClose: () => void;
   onOpenBooking: () => void;
   onOpenContact?: () => void;
+  onListProperty?: () => void;
+  onTabChange?: (tab: PortalTab) => void;
 }
 
 function estimateMonths(checkIn: string, checkOut: string): number {
@@ -153,9 +180,12 @@ export function PortalModal({
   open,
   initialTab,
   user,
+  mode = 'modal',
   onClose,
   onOpenBooking,
   onOpenContact,
+  onListProperty,
+  onTabChange,
 }: PortalModalProps) {
   const { convertToUsd, formatFromUsd, t } = useLocale();
   const [tab, setTab] = useState<PortalTab>(initialTab);
@@ -164,10 +194,27 @@ export function PortalModal({
   const [waitlist, setWaitlist] = useState<WaitingListRecord[]>([]);
   const [inquiries, setInquiries] = useState<InquiryRecord[]>([]);
   const [eventRsvps, setEventRsvps] = useState<EventRsvpRecord[]>([]);
+  const [transfers, setTransfers] = useState<TransferRequestRecord[]>([]);
+  const [workShifts, setWorkShifts] = useState<WorkShiftRecord[]>([]);
+  const [transferBookingId, setTransferBookingId] = useState<string | null>(null);
+  const [transferTargetCode, setTransferTargetCode] = useState<PropertyCode>('NBO');
+  const [transferDate, setTransferDate] = useState(() =>
+    new Date(Date.now() + 86400000 * 14).toISOString().slice(0, 10)
+  );
+  const [transferReason, setTransferReason] = useState('');
   const [eventsSubTab, setEventsSubTab] = useState<'rsvps' | 'calendar'>('rsvps');
   const [busyId, setBusyId] = useState<string | null>(null);
   const [copiedRef, setCopiedRef] = useState<string | null>(null);
   const [authError, setAuthError] = useState('');
+  const [receiptPreview, setReceiptPreview] = useState<{
+    mode: 'receipt' | 'statement';
+    booking?: BookingRecord | null;
+  } | null>(null);
+
+  const selectTab = (next: PortalTab) => {
+    setTab(next);
+    onTabChange?.(next);
+  };
 
   useEffect(() => {
     setTab(initialTab);
@@ -195,12 +242,22 @@ export function PortalModal({
           where('userId', '==', user!.uid),
           limit(50)
         );
+        const tQuery = isAdmin
+          ? query(collection(db, 'transferRequests'), limit(50))
+          : query(collection(db, 'transferRequests'), where('userId', '==', user!.uid), limit(50));
+        const sQuery = query(
+          collection(db, 'workShifts'),
+          where('userId', '==', user!.uid),
+          limit(50)
+        );
 
-        const [bSnap, wSnap, iSnap, eSnap] = await Promise.all([
+        const [bSnap, wSnap, iSnap, eSnap, tSnap, sSnap] = await Promise.all([
           getDocs(bQuery),
           getDocs(wQuery),
           getDocs(iQuery),
           getDocs(eQuery),
+          getDocs(tQuery),
+          getDocs(sQuery),
         ]);
 
         if (!active) return;
@@ -216,6 +273,12 @@ export function PortalModal({
         );
         setEventRsvps(
           eSnap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<EventRsvpRecord, 'id'>) }))
+        );
+        setTransfers(
+          tSnap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<TransferRequestRecord, 'id'>) }))
+        );
+        setWorkShifts(
+          sSnap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<WorkShiftRecord, 'id'>) }))
         );
       } catch (error) {
         handleFirestoreError(error, OperationType.LIST, 'portal');
@@ -314,6 +377,11 @@ export function PortalModal({
       nextStay,
     };
   }, [activeBookings, convertToUsd]);
+
+  const completedShiftHours = useMemo(
+    () => workShifts.filter((s) => s.status === 'completed').reduce((sum, s) => sum + s.hours, 0),
+    [workShifts]
+  );
 
   if (!open) return null;
 
@@ -416,6 +484,53 @@ export function PortalModal({
     }
   };
 
+  const handleSubmitTransfer = async (booking: BookingRecord) => {
+    if (!user) return;
+    const target = ALL_PROPERTIES.find((p) => p.code === transferTargetCode);
+    if (!target) return;
+    const id = generateDocId('trf');
+    const cleanReason = transferReason.trim().slice(0, 300);
+    setBusyId(booking.id);
+    try {
+      await setDoc(doc(db, 'transferRequests', id), {
+        userId: user.uid,
+        bookingId: booking.id,
+        bookingRef: booking.bookingRef,
+        fromPropertyCode: booking.propertyCode,
+        toPropertyCode: target.code,
+        toPropertyName: target.name.slice(0, 80),
+        preferredDate: transferDate,
+        ...(cleanReason ? { reason: cleanReason } : {}),
+        status: 'pending',
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+      setTransfers((prev) => [
+        {
+          id,
+          userId: user.uid,
+          bookingId: booking.id,
+          bookingRef: booking.bookingRef,
+          fromPropertyCode: booking.propertyCode,
+          toPropertyCode: target.code,
+          toPropertyName: target.name.slice(0, 80),
+          preferredDate: transferDate,
+          reason: cleanReason || undefined,
+          status: 'pending',
+          createdAt: null,
+          updatedAt: null,
+        },
+        ...prev,
+      ]);
+      setTransferBookingId(null);
+      setTransferReason('');
+    } catch (error) {
+      handleFirestoreError(error, OperationType.CREATE, `transferRequests/${id}`);
+    } finally {
+      setBusyId(null);
+    }
+  };
+
   const isAdmin = isAdminEmail(user?.email);
   const cardDigits = (user?.uid || '4829').slice(-4).toUpperCase();
   const userInitial = (user?.displayName || user?.email || 'O').trim().charAt(0).toUpperCase();
@@ -425,7 +540,7 @@ export function PortalModal({
     items: Array<{ id: PortalTab; label: string; badge?: number; icon: typeof CreditCard }>;
   }> = [
     {
-      group: 'Your Hub',
+      group: 'Member',
       items: [
         { id: 'overview', label: 'Overview', icon: LayoutDashboard },
         { id: 'passport', label: 'Passport & Card', icon: CreditCard },
@@ -433,17 +548,29 @@ export function PortalModal({
       ],
     },
     {
-      group: 'Your Activity',
+      group: 'Activity',
       items: [
+        { id: 'bookings', label: 'Stays & Receipts', badge: activeBookings.length, icon: Calendar },
         { id: 'events', label: 'Events & Calendar', badge: goingRsvps.length, icon: CalendarDays },
-        { id: 'bookings', label: t('portal_bookings'), badge: activeBookings.length, icon: Calendar },
+        { id: 'community', label: 'Community & Shifts', icon: Users },
         { id: 'waitlist', label: t('portal_waitlist'), badge: waitlist.length, icon: Clock },
         { id: 'inquiries', label: 'Messages & Tours', badge: openInquiriesCount, icon: MessageSquare },
       ],
     },
     {
-      group: 'Help & Guides',
-      items: [{ id: 'guides', label: 'Quick Guides', icon: BookOpen }],
+      group: 'Host & Groups',
+      items: [
+        { id: 'properties', label: 'My Properties', icon: Building2 },
+        { id: 'cohorts', label: 'Group Bookings', icon: Users },
+      ],
+    },
+    {
+      group: 'Account',
+      items: [
+        { id: 'profile', label: 'Account & Alerts', icon: Bell },
+        { id: 'guides', label: 'Quick Guides', icon: BookOpen },
+        ...(isAdmin ? [{ id: 'admin' as const, label: 'Admin Console', icon: ShieldCheck }] : []),
+      ],
     },
   ];
 
@@ -452,35 +579,55 @@ export function PortalModal({
   const tabMeta: Record<PortalTab, { title: string; subtitle: string }> = {
     overview: {
       title: `Welcome${user?.displayName ? `, ${user.displayName.split(' ')[0]}` : ''}`,
-      subtitle: 'Your live snapshot across stays, events, Passport credits, and tours.',
+      subtitle: 'Your stays, receipts, events, credits, and community updates in one place.',
     },
     passport: {
       title: 'Passport & Card',
-      subtitle: 'Your global NFC key, check-in pass, and Stay Credits ledger.',
+      subtitle: 'Your digital house key, check-in pass, and Stay Credits.',
     },
     coop: {
-      title: 'Rent-to-Earn™ Co-op',
-      subtitle: 'Portable Dynamic Equity™ savings toward your own future home.',
+      title: 'Rent-to-Earn™ Savings',
+      subtitle: 'Future home savings that travel with you from house to house.',
     },
     events: {
       title: 'Events & Calendar',
-      subtitle: 'Workshops, hackathons, and community dinners across the Ollur network.',
+      subtitle: 'Workshops, hackathons, and Sunday dinners across Ollur houses.',
+    },
+    community: {
+      title: 'Community & Shifts',
+      subtitle: 'House noticeboard, opt-in resident directory, and help-out shifts.',
     },
     bookings: {
-      title: t('portal_bookings'),
-      subtitle: 'Confirmed Micro-Passes, Builder Pods, En-suites, and Flex Nights.',
+      title: 'Stays & Receipts',
+      subtitle: 'Manage day passes, rooms, printable receipts, and city-hop transfer requests.',
     },
     waitlist: {
       title: t('portal_waitlist'),
-      subtitle: 'Upcoming intake alerts and preferred move-in dates.',
+      subtitle: 'Upcoming opening alerts and preferred move-in dates.',
     },
     inquiries: {
       title: 'Messages & Tours',
-      subtitle: 'Your house tour bookings, support notes, and steward replies.',
+      subtitle: 'Your house tour bookings, support notes, and two-way replies with our team.',
+    },
+    properties: {
+      title: 'My Properties',
+      subtitle: 'Track buildings you submitted to host with Ollur and read review notes.',
+    },
+    cohorts: {
+      title: 'Group Bookings',
+      subtitle: 'Request room blocks and workspaces for university cohorts or remote teams.',
+    },
+    profile: {
+      title: 'Account & Alerts',
+      subtitle: 'Email/WhatsApp reminders, check-in ID readiness, and recent updates.',
     },
     guides: {
       title: 'Quick Guides',
-      subtitle: 'Membership policy, payment rails, built-in guarantees, and house tours.',
+      subtitle: 'Membership pricing, payment options, protection, and house tours.',
+    },
+    admin: {
+      title: 'Admin Console',
+      subtitle: 'Review properties, groups, transfers, shifts, waitlist, bookings, and messages.',
     },
   };
 
@@ -505,17 +652,17 @@ export function PortalModal({
           {
             icon: ShieldCheck,
             title: 'Ollur Cover (No Deposit)',
-            copy: 'Built-in damage protection replaces lump-sum security deposits on arrival.',
+            copy: 'Built-in damage protection replaces big security deposits on arrival.',
           },
           {
             icon: Zap,
             title: 'Uptime Credit Guarantee',
-            copy: 'If solar backup or fibre/Starlink drops beyond threshold, that day’s pass credits back.',
+            copy: 'If backup power or Wi-Fi drops beyond our promise, that day’s pass credits back.',
           },
           {
             icon: KeyRound,
             title: 'One-Tap City-Hop',
-            copy: 'Transfer remaining monthly balance between any two outposts with zero penalty.',
+            copy: 'Move your remaining monthly balance between any two houses with no penalty.',
           },
         ].map((g) => {
           const Icon = g.icon;
@@ -531,11 +678,11 @@ export function PortalModal({
         })}
       </div>
 
-      {/* Payment Rails & Tours */}
+      {/* Payment Options & Tours */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div className="rounded-2xl border border-[#111111]/10 bg-white p-4 space-y-2">
           <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#57534E]">
-            Accepted Local &amp; Global Rails
+            Accepted Payment Options
           </p>
           <div className="flex flex-wrap gap-1.5">
             {['MoMo', 'M-Pesa', 'UPI', 'Pix', 'Bank Transfer', 'Visa / Mastercard'].map((rail) => (
@@ -548,7 +695,7 @@ export function PortalModal({
             ))}
           </div>
           <p className="text-[11px] text-[#57534E] pt-1">
-            Internal Passport spend settles at 0%. Always fiat — zero crypto or tokens.
+            All stays and savings use real money — no crypto or tokens.
           </p>
         </div>
 
@@ -580,60 +727,78 @@ export function PortalModal({
     </div>
   );
 
-  return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="portal-modal-title"
-      className="fixed inset-0 z-50 bg-[#111111]/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4"
-      onClick={onClose}
-    >
-      <div
-        className="bg-white rounded-t-3xl sm:rounded-3xl border border-[#111111]/10 max-w-5xl w-full h-[92vh] sm:h-[85vh] sm:max-h-[800px] flex flex-col overflow-hidden shadow-2xl"
-        onClick={(e) => e.stopPropagation()}
-      >
-        {/* Top Modal Bar */}
-        <div className="px-4 sm:px-6 py-3.5 border-b border-[#111111]/8 bg-[#F6F5F1] flex items-center justify-between gap-3 shrink-0">
-          <div className="flex items-center gap-3 min-w-0">
-            {user ? (
-              <span className="w-9 h-9 rounded-full bg-[#111111] text-[#B7FFBF] font-display text-sm font-extrabold flex items-center justify-center shrink-0">
-                {userInitial}
-              </span>
-            ) : (
-              <span className="w-9 h-9 rounded-full bg-[#111111] text-white flex items-center justify-center shrink-0">
-                <CreditCard className="w-4 h-4" />
-              </span>
-            )}
-            <div className="min-w-0">
-              <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#077b80] truncate">
-                {user ? (isAdmin ? 'Admin & Member Hub' : 'Member Hub · No Annual Fee') : 'Member Hub & Passport'}
-              </p>
-              <h2
-                id="portal-modal-title"
-                className="font-display text-lg sm:text-xl font-extrabold text-[#111111] leading-tight truncate"
-              >
-                {t('nav_portal')}
-              </h2>
-            </div>
-          </div>
+  const isPage = mode === 'page';
 
-          <div className="flex items-center gap-2 shrink-0">
-            {user && (
-              <button
-                type="button"
-                onClick={async () => {
-                  await signOutUser();
-                  setBookings([]);
-                  setWaitlist([]);
-                  setInquiries([]);
-                  setEventRsvps([]);
-                }}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[#111111]/15 text-xs font-semibold text-[#57534E] hover:text-[#111111] hover:bg-white cursor-pointer"
-              >
-                <LogOut className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">Sign out</span>
-              </button>
-            )}
+  const shellContent = (
+    <div
+      className={
+        isPage
+          ? 'bg-white min-h-[calc(100vh-76px)] flex flex-col max-w-[1400px] mx-auto w-full px-4 sm:px-6 lg:px-8 py-6 sm:py-8'
+          : 'bg-white rounded-t-3xl sm:rounded-3xl border border-[#111111]/10 max-w-5xl w-full h-[92vh] sm:h-[85vh] sm:max-h-[800px] flex flex-col overflow-hidden shadow-2xl'
+      }
+      onClick={isPage ? undefined : (e) => e.stopPropagation()}
+    >
+      {/* Top Bar */}
+      <div
+        className={
+          isPage
+            ? 'pb-5 mb-6 border-b border-[#111111]/10 flex flex-wrap items-center justify-between gap-3 shrink-0'
+            : 'px-4 sm:px-6 py-3.5 border-b border-[#111111]/8 bg-[#F6F5F1] flex items-center justify-between gap-3 shrink-0'
+        }
+      >
+        <div className="flex items-center gap-3 min-w-0">
+          {user ? (
+            <span className="w-10 h-10 rounded-full bg-[#111111] text-[#B7FFBF] font-display text-sm font-extrabold flex items-center justify-center shrink-0">
+              {userInitial}
+            </span>
+          ) : (
+            <span className="w-10 h-10 rounded-full bg-[#111111] text-white flex items-center justify-center shrink-0">
+              <CreditCard className="w-4 h-4" />
+            </span>
+          )}
+          <div className="min-w-0">
+            <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#077b80] truncate">
+              {user ? (isAdmin ? 'Admin & Member Workspace' : 'Member Workspace · No Annual Fee') : 'Member Hub & Passport'}
+            </p>
+            <h2
+              id="portal-modal-title"
+              className="font-display text-xl sm:text-2xl font-extrabold text-[#111111] leading-tight truncate"
+            >
+              {t('nav_portal')}
+            </h2>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-2 shrink-0">
+          {isPage && (
+            <button
+              type="button"
+              onClick={onClose}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-[#D9D6D2] hover:border-[#111111] text-xs font-semibold text-[#111111] cursor-pointer"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              Back to site
+            </button>
+          )}
+          {user && (
+            <button
+              type="button"
+              onClick={async () => {
+                await signOutUser();
+                setBookings([]);
+                setWaitlist([]);
+                setInquiries([]);
+                setEventRsvps([]);
+                setTransfers([]);
+                setWorkShifts([]);
+              }}
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-full border border-[#111111]/15 text-xs font-semibold text-[#57534E] hover:text-[#111111] hover:bg-[#F6F5F1] cursor-pointer"
+            >
+              <LogOut className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Sign out</span>
+            </button>
+          )}
+          {!isPage && (
             <button
               type="button"
               aria-label="Close portal"
@@ -642,8 +807,9 @@ export function PortalModal({
             >
               <X className="w-5 h-5 text-[#111111]" />
             </button>
-          </div>
+          )}
         </div>
+      </div>
 
         {/* Body */}
         {!user ? (
@@ -774,9 +940,15 @@ export function PortalModal({
             )}
           </div>
         ) : (
-          <div className="flex-1 flex flex-col md:flex-row min-h-0">
+          <div className={isPage ? 'flex-1 flex flex-col md:flex-row gap-6 lg:gap-8 min-h-0' : 'flex-1 flex flex-col md:flex-row min-h-0'}>
             {/* Desktop Left Vertical Navigation Rail */}
-            <aside className="hidden md:flex md:flex-col md:w-[232px] shrink-0 bg-[#FAF9F6] border-r border-[#111111]/8 p-4 justify-between overflow-y-auto">
+            <aside
+              className={
+                isPage
+                  ? 'hidden md:flex md:flex-col md:w-[248px] shrink-0 bg-[#FAF9F6] border border-[#111111]/8 rounded-3xl p-4 justify-between md:sticky md:top-24 md:self-start'
+                  : 'hidden md:flex md:flex-col md:w-[232px] shrink-0 bg-[#FAF9F6] border-r border-[#111111]/8 p-4 justify-between overflow-y-auto'
+              }
+            >
               <div className="space-y-5">
                 {navGroups.map((group) => (
                   <div key={group.group} className="space-y-1">
@@ -790,7 +962,7 @@ export function PortalModal({
                         <button
                           key={item.id}
                           type="button"
-                          onClick={() => setTab(item.id)}
+                          onClick={() => selectTab(item.id)}
                           className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
                             active
                               ? 'bg-[#111111] text-white shadow-xs'
@@ -832,7 +1004,7 @@ export function PortalModal({
             </aside>
 
             {/* Mobile Horizontal Scrollable Navigation Strip */}
-            <div className="md:hidden border-b border-[#EFEEEA] bg-[#FAF9F6] px-4 py-2.5 overflow-x-auto no-scrollbar shrink-0">
+            <div className={isPage ? 'md:hidden bg-[#FAF9F6] border border-[#111111]/8 rounded-2xl px-3 py-2.5 overflow-x-auto no-scrollbar shrink-0' : 'md:hidden border-b border-[#EFEEEA] bg-[#FAF9F6] px-4 py-2.5 overflow-x-auto no-scrollbar shrink-0'}>
               <div className="flex items-center gap-2 min-w-max">
                 {allNavItems.map((item) => {
                   const Icon = item.icon;
@@ -841,7 +1013,7 @@ export function PortalModal({
                     <button
                       key={item.id}
                       type="button"
-                      onClick={() => setTab(item.id)}
+                      onClick={() => selectTab(item.id)}
                       className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold border transition-colors whitespace-nowrap cursor-pointer ${
                         active
                           ? 'bg-[#111111] border-[#111111] text-white'
@@ -858,7 +1030,7 @@ export function PortalModal({
             </div>
 
             {/* Main Content Panel */}
-            <div className="flex-1 overflow-y-auto p-5 sm:p-7 space-y-5 min-w-0">
+            <div className={isPage ? 'flex-1 space-y-5 min-w-0' : 'flex-1 overflow-y-auto p-5 sm:p-7 space-y-5 min-w-0'}>
               <div className="flex flex-wrap items-end justify-between gap-2 pb-3 border-b border-[#EFEEEA]">
                 <div>
                   <h3 className="font-display text-xl sm:text-2xl font-bold text-[#111111]">
@@ -1127,8 +1299,8 @@ export function PortalModal({
                             <p className="font-display text-3xl font-extrabold text-[#111111] mt-1 tabular-nums">
                               {formatFromUsd(passportStats.spendableCreditsUsd, { decimals: true })}
                             </p>
-                            <p className="text-[11px] text-[#57534E] mt-0.5 tabular-nums">
-                              Total earned: {formatFromUsd(passportStats.totalCreditsUsd, { decimals: true })} (50% escrow split)
+                              <p className="text-[11px] text-[#57534E] mt-0.5 tabular-nums">
+                              Total earned: {formatFromUsd(passportStats.totalCreditsUsd, { decimals: true })} (split 50/50)
                             </p>
                             <div className="mt-3 space-y-1.5">
                               <div className="flex items-center justify-between text-[11px]">
@@ -1199,7 +1371,7 @@ export function PortalModal({
                     </div>
                   )}
 
-                  {/* RENT-TO-EARN CO-OP TAB */}
+                  {/* RENT-TO-EARN SAVINGS TAB */}
                   {tab === 'coop' && (
                     <div className="space-y-5">
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -1207,7 +1379,7 @@ export function PortalModal({
                           <div>
                             <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#077b80] flex items-center gap-1.5">
                               <Home className="w-3.5 h-3.5" />
-                              Dynamic Equity™ Fund
+                              Future Home Savings
                             </p>
                             <p className="font-display text-2xl font-extrabold text-[#111111] mt-1 tabular-nums">
                               {formatFromUsd(passportStats.ownershipEscrowUsd, { decimals: true })}
@@ -1231,7 +1403,7 @@ export function PortalModal({
                           <div>
                             <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#3F3C39] flex items-center gap-1.5">
                               <ShieldCheck className="w-3.5 h-3.5 text-[#0aa3a9]" />
-                              Credit Passport Streak
+                              Rent History Streak
                             </p>
                             <p className="font-display text-2xl font-extrabold text-[#111111] mt-1 tabular-nums">
                               {passportStats.tenureMonths} mo
@@ -1239,7 +1411,7 @@ export function PortalModal({
                           </div>
                           <p className="text-[11px] text-[#57534E] leading-snug">
                             {passportStats.tenureMonths > 0
-                              ? 'Active verified stay history — bank-exportable streak.'
+                              ? 'Verified stay history you can share with banks.'
                               : 'Confirm your first stay to start your rental credit streak.'}
                           </p>
                         </div>
@@ -1248,26 +1420,21 @@ export function PortalModal({
                           <div>
                             <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#3F3C39] flex items-center gap-1.5">
                               <Hammer className="w-3.5 h-3.5 text-[#bb1e07]" />
-                              Build-to-Belong
+                              Help-Out Shifts
                             </p>
                             <p className="font-display text-2xl font-extrabold text-[#111111] mt-1 tabular-nums">
-                              0 hrs
+                              {completedShiftHours} hrs
                             </p>
                           </div>
                           <div className="flex items-center justify-between gap-2">
-                            <span className="text-[10px] text-[#57534E]">~$2/hr + Freestay</span>
-                            {onOpenContact && (
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  onClose();
-                                  onOpenContact();
-                                }}
-                                className="text-[10px] font-bold text-[#bb1e07] hover:underline shrink-0 cursor-pointer"
-                              >
-                                Join shift
-                              </button>
-                            )}
+                            <span className="text-[10px] text-[#57534E]">~$2/hr + free nights</span>
+                            <button
+                              type="button"
+                              onClick={() => setTab('community')}
+                              className="text-[10px] font-bold text-[#bb1e07] hover:underline shrink-0 cursor-pointer"
+                            >
+                              Join shift
+                            </button>
                           </div>
                         </div>
                       </div>
@@ -1275,26 +1442,26 @@ export function PortalModal({
                       {/* How the 50/50 Split Works */}
                       <div className="rounded-2xl border border-[#111111]/10 bg-white p-5 space-y-3">
                         <h4 className="font-display text-sm font-bold text-[#111111]">
-                          How your 50/50 rebate split works
+                          How your 50/50 rewards split works
                         </h4>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                           <div className="rounded-xl bg-[#F6F5F1] p-3.5 space-y-1">
                             <p className="font-bold text-[#111111]">50% Spendable Stay Credits</p>
                             <p className="text-[#57534E] leading-relaxed">
-                              Redeem anytime for canteen meals, daily Micro-Passes, or roaming across all 43 anchor outposts.
+                              Spend anytime on meals, day passes, or stays at any of our 43 houses.
                             </p>
                           </div>
                           <div className="rounded-xl bg-[#E9FFED] p-3.5 space-y-1">
-                            <p className="font-bold text-[#077b80]">50% Dynamic Equity™ Fund</p>
+                            <p className="font-bold text-[#077b80]">50% Future Home Savings</p>
                             <p className="text-[#3F3C39] leading-relaxed">
-                              Travels with you in fiat currency — redeemable after 3–5+ years toward your own future home down payment.
+                              Saved in real money and travels with you — use it after 3–5+ years toward your own future home down payment.
                             </p>
                           </div>
                         </div>
                         <p className="text-[11px] text-[#57534E] flex items-start gap-2 pt-1 leading-relaxed">
                           <ShieldCheck className="w-4 h-4 text-[#0aa3a9] shrink-0 mt-0.5" />
                           <span>
-                            Zero crypto tokens, zero speculative coin staking, and no messy fractional building co-ownership managed with strangers.
+                            No crypto tokens, no risky coins, and no messy shared-building ownership with strangers.
                           </span>
                         </p>
                       </div>
@@ -1438,14 +1605,34 @@ export function PortalModal({
                     </div>
                   )}
 
-                  {/* BOOKINGS */}
+                  {/* COMMUNITY & SHIFTS */}
+                  {tab === 'community' && (
+                    <CommunityHubTab user={user} onWorkShiftsChange={setWorkShifts} />
+                  )}
+
+                  {/* BOOKINGS & PRINTABLE RECEIPTS */}
                   {tab === 'bookings' && (
                     <div className="space-y-3">
+                      {bookings.length > 0 && (
+                        <div className="flex flex-wrap items-center justify-between gap-2 pb-1">
+                          <p className="text-xs text-[#57534E]">
+                            Print an individual receipt or a full stay history statement for banks, employers, or sponsors.
+                          </p>
+                          <button
+                            type="button"
+                            onClick={() => setReceiptPreview({ mode: 'statement' })}
+                            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#111111] hover:bg-[#077b80] text-white text-xs font-bold cursor-pointer shrink-0"
+                          >
+                            <FileText className="w-3.5 h-3.5" />
+                            Rent-History Statement
+                          </button>
+                        </div>
+                      )}
                       {bookings.length === 0 ? (
                         <div className="py-10 text-center space-y-3 rounded-2xl bg-[#F6F5F1] border border-[#EFEEEA] p-6">
                           <p className="text-sm font-medium text-[#111111]">No reservations yet.</p>
                           <p className="text-xs text-[#57534E] max-w-sm mx-auto">
-                            Reserve a Micro-Pass, Builder Pod, or Flex Night to generate your check-in pass and start earning Stay Credits.
+                            Reserve a day pass, shared pod, or private room to get your check-in pass and start earning Stay Credits.
                           </p>
                           <button
                             type="button"
@@ -1459,51 +1646,148 @@ export function PortalModal({
                           </button>
                         </div>
                       ) : (
-                        bookings.map((b) => (
-                          <div
-                            key={b.id}
-                            className="p-4 rounded-2xl border border-[#111111]/10 bg-[#F6F5F1] flex flex-col sm:flex-row sm:items-center justify-between gap-4"
-                          >
-                            <div className="space-y-1 min-w-0">
-                              <div className="flex flex-wrap items-center gap-2">
-                                <h4 className="font-display text-base font-bold text-[#111111]">
-                                  {b.propertyName} — {b.roomType}
-                                </h4>
-                                <span
-                                  className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${
-                                    b.status === 'cancelled'
-                                      ? 'bg-[#bb1e07]/10 text-[#bb1e07]'
-                                      : 'bg-[#E9FFED] text-[#077b80]'
-                                  }`}
-                                >
-                                  {b.status}
-                                </span>
+                        bookings.map((b) => {
+                          const linkedTransfer = transfers.find((t) => t.bookingId === b.id);
+                          const isTransferOpen = transferBookingId === b.id;
+                          return (
+                            <div
+                              key={b.id}
+                              className="p-4 rounded-2xl border border-[#111111]/10 bg-[#F6F5F1] space-y-3"
+                            >
+                              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                                <div className="space-y-1 min-w-0">
+                                  <div className="flex flex-wrap items-center gap-2">
+                                    <h4 className="font-display text-base font-bold text-[#111111]">
+                                      {b.propertyName} — {b.roomType}
+                                    </h4>
+                                    <span
+                                      className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${
+                                        b.status === 'cancelled'
+                                          ? 'bg-[#bb1e07]/10 text-[#bb1e07]'
+                                          : 'bg-[#E9FFED] text-[#077b80]'
+                                      }`}
+                                    >
+                                      {b.status}
+                                    </span>
+                                    {b.paymentStatus && (
+                                      <span className="px-2 py-0.5 rounded-full bg-white border border-[#D9D6D2] text-[10px] font-semibold text-[#3F3C39]">
+                                        {b.paymentStatus === 'verified'
+                                          ? 'Paid'
+                                          : b.paymentStatus === 'pay_on_arrival'
+                                          ? 'Pay on arrival'
+                                          : `Ref ${b.paymentRef || 'pending'}`}
+                                      </span>
+                                    )}
+                                  </div>
+                                  <p className="text-xs text-[#57534E] tabular-nums">
+                                    Ref {b.bookingRef} &middot; {b.checkIn} to {b.checkOut} &middot;{' '}
+                                    {b.guests} guest{b.guests === 1 ? '' : 's'}
+                                  </p>
+                                  <p className="text-xs text-[#57534E] truncate">
+                                    {b.guestName} ({b.guestEmail})
+                                    {b.paymentMethod ? ` · ${b.paymentMethod.toUpperCase()}` : ''}
+                                  </p>
+                                  {linkedTransfer && (
+                                    <p className="text-[11px] font-semibold text-[#077b80]">
+                                      City-hop requested: {linkedTransfer.fromPropertyCode} → {linkedTransfer.toPropertyName} ({linkedTransfer.preferredDate}) · {linkedTransfer.status}
+                                    </p>
+                                  )}
+                                </div>
+                                <div className="flex sm:flex-col items-center sm:items-end justify-between gap-2 shrink-0">
+                                  <p className="font-display text-base font-extrabold text-[#111111] tabular-nums">
+                                    {formatMoney(b.totalPrice, b.currency)}
+                                  </p>
+                                  <div className="flex flex-wrap gap-2">
+                                    <button
+                                      type="button"
+                                      onClick={() => setReceiptPreview({ mode: 'receipt', booking: b })}
+                                      className="px-3 py-1 rounded-full bg-white border border-[#D9D6D2] text-[#111111] text-xs font-semibold hover:border-[#111111] inline-flex items-center gap-1 cursor-pointer"
+                                    >
+                                      <Printer className="w-3 h-3" />
+                                      Receipt
+                                    </button>
+                                    {b.status !== 'cancelled' && (
+                                      <>
+                                        <button
+                                          type="button"
+                                          onClick={() => {
+                                            setTransferBookingId(isTransferOpen ? null : b.id);
+                                            const fallback = ALL_PROPERTIES.find((p) => p.code !== b.propertyCode);
+                                            if (fallback) setTransferTargetCode(fallback.code);
+                                          }}
+                                          className="px-3 py-1 rounded-full border border-[#0aa3a9]/50 text-[#077b80] text-xs font-semibold hover:bg-[#E9FFED] inline-flex items-center gap-1 cursor-pointer"
+                                        >
+                                          <ArrowLeftRight className="w-3 h-3" />
+                                          City-hop
+                                        </button>
+                                        <button
+                                          type="button"
+                                          disabled={busyId === b.id}
+                                          onClick={() => handleCancelBooking(b)}
+                                          className="px-3 py-1 rounded-full border border-[#bb1e07]/40 text-[#bb1e07] text-xs font-semibold hover:bg-[#bb1e07] hover:text-white transition-colors cursor-pointer disabled:opacity-50"
+                                        >
+                                          {busyId === b.id ? 'Updating...' : 'Cancel'}
+                                        </button>
+                                      </>
+                                    )}
+                                  </div>
+                                </div>
                               </div>
-                              <p className="text-xs text-[#57534E] tabular-nums">
-                                Ref {b.bookingRef} &middot; {b.checkIn} to {b.checkOut} &middot;{' '}
-                                {b.guests} guest{b.guests === 1 ? '' : 's'}
-                              </p>
-                              <p className="text-xs text-[#57534E] truncate">
-                                {b.guestName} ({b.guestEmail})
-                              </p>
-                            </div>
-                            <div className="flex sm:flex-col items-center sm:items-end justify-between gap-2 shrink-0">
-                              <p className="font-display text-base font-extrabold text-[#111111] tabular-nums">
-                                {formatMoney(b.totalPrice, b.currency)}
-                              </p>
-                              {b.status !== 'cancelled' && (
-                                <button
-                                  type="button"
-                                  disabled={busyId === b.id}
-                                  onClick={() => handleCancelBooking(b)}
-                                  className="px-3 py-1 rounded-full border border-[#bb1e07]/40 text-[#bb1e07] text-xs font-semibold hover:bg-[#bb1e07] hover:text-white transition-colors cursor-pointer disabled:opacity-50"
-                                >
-                                  {busyId === b.id ? 'Updating...' : 'Cancel booking'}
-                                </button>
+
+                              {isTransferOpen && (
+                                <div className="rounded-xl bg-white border border-[#D9D6D2] p-3.5 space-y-2.5">
+                                  <p className="text-xs font-bold text-[#111111]">
+                                    Request a free city-hop transfer to another Ollur house
+                                  </p>
+                                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                    <select
+                                      value={transferTargetCode}
+                                      onChange={(e) => setTransferTargetCode(e.target.value as PropertyCode)}
+                                      className="h-9 px-2.5 rounded-lg border border-[#D9D6D2] text-xs bg-white"
+                                    >
+                                      {ALL_PROPERTIES.filter((p) => p.code !== b.propertyCode).map((p) => (
+                                        <option key={p.code} value={p.code}>
+                                          {p.name} ({p.city})
+                                        </option>
+                                      ))}
+                                    </select>
+                                    <input
+                                      type="date"
+                                      value={transferDate}
+                                      onChange={(e) => setTransferDate(e.target.value)}
+                                      className="h-9 px-2.5 rounded-lg border border-[#D9D6D2] text-xs tabular-nums"
+                                    />
+                                  </div>
+                                  <input
+                                    type="text"
+                                    maxLength={300}
+                                    value={transferReason}
+                                    onChange={(e) => setTransferReason(e.target.value)}
+                                    placeholder="Optional note (e.g. moving for semester or work trip)"
+                                    className="w-full h-9 px-2.5 rounded-lg border border-[#D9D6D2] text-xs"
+                                  />
+                                  <div className="flex gap-2">
+                                    <button
+                                      type="button"
+                                      disabled={busyId === b.id}
+                                      onClick={() => handleSubmitTransfer(b)}
+                                      className="px-4 py-1.5 rounded-full bg-[#111111] text-white text-xs font-bold cursor-pointer disabled:opacity-50"
+                                    >
+                                      Send transfer request
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() => setTransferBookingId(null)}
+                                      className="px-3 py-1.5 rounded-full border border-[#D9D6D2] text-xs font-semibold cursor-pointer"
+                                    >
+                                      Cancel
+                                    </button>
+                                  </div>
+                                </div>
                               )}
                             </div>
-                          </div>
-                        ))
+                          );
+                        })
                       )}
                     </div>
                   )}
@@ -1633,20 +1917,98 @@ export function PortalModal({
                             <p className="text-xs text-[#57534E]/80">
                               {inq.name} &middot; {inq.email}
                             </p>
+                            <InquiryThreadPanel
+                              inquiryId={inq.id}
+                              senderId={user.uid}
+                              senderName={user.displayName || inq.name || 'Member'}
+                              isAdmin={isAdmin}
+                              closedNote={inq.status === 'resolved'}
+                            />
                           </div>
                         ))
                       )}
                     </div>
                   )}
 
+                  {/* MY PROPERTIES (LANDLORDS) */}
+                  {tab === 'properties' && (
+                    <MyPropertiesTab
+                      userId={user.uid}
+                      onListProperty={() => {
+                        if (onListProperty) {
+                          onListProperty();
+                        } else {
+                          window.location.hash = '#list-property';
+                        }
+                      }}
+                    />
+                  )}
+
+                  {/* GROUP & UNIVERSITY BOOKINGS */}
+                  {tab === 'cohorts' && (
+                    <CohortRequestsTab
+                      userId={user.uid}
+                      userName={user.displayName || ''}
+                      userEmail={user.email || ''}
+                    />
+                  )}
+
+                  {/* ACCOUNT & ALERTS */}
+                  {tab === 'profile' && (
+                    <AccountVerifyTab
+                      user={user}
+                      bookings={bookings}
+                      waitlist={waitlist}
+                      inquiries={inquiries}
+                      eventRsvps={eventRsvps}
+                      transfers={transfers}
+                    />
+                  )}
+
                   {/* QUICK GUIDES */}
                   {tab === 'guides' && renderQuickGuides()}
+
+                  {/* ADMIN CONSOLE */}
+                  {tab === 'admin' && isAdmin && (
+                    <AdminManageTab
+                      adminUserId={user.uid}
+                      adminName={user.displayName || 'Ollur Team'}
+                    />
+                  )}
                 </>
               )}
             </div>
           </div>
         )}
-      </div>
     </div>
+  );
+
+  return (
+    <>
+      {isPage ? (
+        shellContent
+      ) : (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="portal-modal-title"
+          className="fixed inset-0 z-50 bg-[#111111]/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4"
+          onClick={onClose}
+        >
+          {shellContent}
+        </div>
+      )}
+
+      {receiptPreview && user && (
+        <PrintableReceipt
+          mode={receiptPreview.mode}
+          booking={receiptPreview.booking}
+          bookings={bookings}
+          memberName={user.displayName || 'Ollur Member'}
+          memberEmail={user.email || ''}
+          onClose={() => setReceiptPreview(null)}
+        />
+      )}
+    </>
   );
 }

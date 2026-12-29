@@ -30,91 +30,91 @@ const BENEFITS = [
   {
     icon: CreditCard,
     title: 'Ollur Passport Card',
-    copy: 'One balance across 10 regions that doubles as your NFC room and lounge key — works even if your phone battery dies.',
+    copy: 'One balance across 10 regions that doubles as your tap-to-enter room and lounge key — works even if your phone battery dies.',
   },
   {
     icon: TrendingUp,
-    title: 'Rent-to-Earn™ Co-op Fund',
-    copy: 'Stop throwing rent away. Every stay earns portable Dynamic Equity™ in your co-op savings ledger that travels with you toward a future home.',
+    title: 'Rent-to-Earn™ Savings',
+    copy: 'Stop throwing rent away. Every stay adds real future-home savings to your account that travels with you anywhere.',
   },
   {
     icon: ShieldCheck,
-    title: 'Zero Security Deposit',
-    copy: 'Ollur Cover damage protection replaces lump-sum deposits and 3–6 month upfront lease demands.',
+    title: 'No Big Security Deposit',
+    copy: 'Ollur Cover damage protection replaces lump-sum deposits and 3–6 month upfront rent demands.',
   },
   {
     icon: CalendarCheck,
     title: 'Priority Booking',
-    copy: 'Get early notice when new outposts open and lock in intake seats before public release.',
+    copy: 'Get early notice when new houses open and reserve seats before public release.',
   },
   {
     icon: Globe,
     title: 'One-Tap City-Hop',
-    copy: 'Transfer your remaining monthly stay balance between any two Ollur outposts with zero break penalty.',
+    copy: 'Move your remaining monthly stay balance between any two Ollur houses with no penalty.',
   },
   {
     icon: Hammer,
-    title: 'Build-to-Belong Hours',
-    copy: 'Contribute skills in ops, mentoring, or upkeep to earn rent credits, Freestay nights, and higher co-op earnings.',
+    title: 'Help-Out Shifts',
+    copy: 'Help with hosting, mentoring, or upkeep to earn rent credits, free nights, and extra home savings.',
   },
   {
     icon: Sparkles,
-    title: 'Verified Credit Passport',
-    copy: 'Every on-time payment builds a portable rental history you can export to partner banks and housing lenders.',
+    title: 'Verified Rent History',
+    copy: 'Every on-time payment builds a record you can share with banks and home lenders.',
   },
   {
     icon: Users,
-    title: 'Curated Builder Hubs',
-    copy: 'Live alongside students, junior developers, founders, and cohorts — not transient strangers.',
+    title: 'Welcoming House Communities',
+    copy: 'Live alongside students, makers, founders, and learners — not random drop-in tourists.',
   },
   {
     icon: Home,
     title: 'Future Home Path',
-    copy: 'After 3–5+ years of consistent stays, redeem your accumulated co-op earnings toward a down payment on your own home.',
+    copy: 'After 3–5+ years of consistent stays, put your saved earnings toward a down payment on your own home.',
   },
 ];
 
 const JOURNEY_MILESTONES = [
   {
     period: 'Year 1',
-    rate: '5% → 8% earnings',
-    title: 'Open Passport & start accumulating',
-    copy: 'Move into a Builder Pod, En-suite, or Micro-Pass with zero deposit. On-time payments immediately begin building your portable Rent-to-Earn™ balance and Credit Passport.',
+    rate: '5% → 8% back',
+    title: 'Open your Passport & start saving',
+    copy: 'Move into a shared pod, private room, or day pass with no big deposit. On-time payments immediately grow your future-home savings and rent history.',
   },
   {
     period: 'Years 2–3',
-    rate: '10% max co-op tier',
-    title: 'Roam & compound across regions',
-    copy: 'Your balance travels wherever you move — Kampala, Nairobi, Lisbon, or Bengaluru. Add Build-to-Belong hours or move into paid Hub Steward roles to accelerate earnings.',
+    rate: '10% top rate',
+    title: 'Move cities & keep growing',
+    copy: 'Your balance travels wherever you move — Kampala, Nairobi, Lisbon, or Bengaluru. Add Help-Out shifts or step into paid House Host roles to save faster.',
   },
   {
     period: 'Years 3–5+',
     rate: 'Down-payment ready',
     title: 'Step toward your own home',
-    copy: 'Combine your portable co-op earnings, annual patronage credits, and verified multi-year rental history to unlock starter-home partner programs and bank mortgage financing.',
+    copy: 'Combine your saved earnings, yearly bonuses, and verified multi-year rent history to qualify for partner starter-home programs and bank mortgages.',
   },
 ];
 
 const MEMBER_FAQS = [
   {
     q: 'Is there an annual membership fee?',
-    a: 'No annual fee. Opening your Ollur Passport account is free, and there is no yearly paywall — you only pay for the Micro-Pass, Builder Pod, Private En-suite, or Flex Night you actually use. Your Passport Card and Rent-to-Earn™ ledger activate on your first stay or pass.',
+    a: 'No annual fee. Opening your Ollur Passport account is free — you only pay for the day pass, room, or night you actually use. Your card and savings start on your very first stay.',
   },
   {
     q: 'Do I co-own a building with thousands of strangers?',
-    a: 'No. We intentionally avoid messy fractional building ownership. Instead, Ollur’s Rent-to-Earn™ co-op model tracks portable earnings that travel with you — redeemable toward your own future home down payment or partner housing programs after multi-year stays.',
+    a: 'No. We avoid complicated shared building ownership. Instead, Rent-to-Earn™ tracks real savings that stay yours and travel with you — ready for a down payment on your own home after multi-year stays.',
   },
   {
-    q: 'What is the difference between a Route Founder and a Member?',
-    a: 'The first 500 founding builders in each of our 10 global regions receive a founder-engraved Passport Card, lifetime priority booking, locked early rates, and a Year-1 1:1 match on stay-derived co-op earnings.',
+    q: 'What is the difference between a Founding Member and a regular Member?',
+    a: 'The first 500 Founding Members in each of our 10 regions get an engraved Passport Card, early booking priority, locked early rates, and a Year-1 dollar-for-dollar match on stay savings.',
   },
   {
     q: 'Is there any crypto token involved?',
-    a: 'Never. Your Rent-to-Earn™ balance, Stay Credits, and patronage rebates are settled in fiat currency through regulated banking and local payment rails.',
+    a: 'Never. Your Rent-to-Earn™ balance and Stay Credits are tracked in real money through regular banks and local mobile-money options.',
   },
   {
     q: 'What happens if I leave Ollur for a few months?',
-    a: 'Your accumulated co-op earnings and verified rental history stay intact in your Passport account so you can pick up where you left off across any outpost.',
+    a: 'Your saved earnings and verified rent history stay safe in your Passport account so you can pick up where you left off at any house.',
   },
 ];
 
@@ -218,7 +218,7 @@ export function BecomeMemberPage({
               {
                 label: 'Own',
                 title: 'Portable Rent-to-Earn™ savings.',
-                copy: 'Accumulate co-op stay earnings and verified credit history across every outpost — one real step toward owning your own home.',
+                copy: 'Grow future-home savings and verified rent history at every house — one real step toward owning your own home.',
                 image: OLLUR_MEDIA.rooftopWellness,
               },
             ].map((item) => (
@@ -295,10 +295,10 @@ export function BecomeMemberPage({
               Rent-to-Earn™ Co-op Model
             </p>
             <h2 className="font-display text-3xl sm:text-[2.5rem] font-bold tracking-[-0.03em] text-[#111111] mt-1">
-              Dynamic Equity™ that travels with you — wherever you go.
+              Future home savings that travel with you — wherever you go.
             </h2>
             <p className="mt-2.5 text-sm sm:text-base text-[#201F1F]/80 leading-relaxed">
-              No complicated fractional shares managed with a million strangers. Your co-op earnings grow cleanly alongside your tenure and convert into real down-payment support when you are ready for your own home.
+              No complicated shared ownership managed with a million strangers. Your savings grow cleanly the longer you stay and go toward your down payment when you are ready for your own home.
             </p>
           </div>
 
@@ -330,13 +330,13 @@ export function BecomeMemberPage({
           <div className="rounded-3xl bg-[#F6F5F1] border border-[#D9D6D2] p-8 sm:p-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             <div className="lg:col-span-5 space-y-2 border-b lg:border-b-0 lg:border-r border-[#D9D6D2] pb-6 lg:pb-0 lg:pr-8">
               <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#bb1e07]">
-                Route Founders · 500 per corridor
+                Founding Members · 500 per region
               </p>
               <p className="font-display text-3xl sm:text-4xl font-extrabold text-[#111111] leading-tight">
                 No annual fee
               </p>
               <p className="text-xs sm:text-sm text-[#57534E] leading-relaxed">
-                Pay only when you stay or work. Your Passport Card and Rent-to-Earn™ ledger activate automatically with your first Micro-Pass, Pod, or stay.
+                Pay only when you stay or work. Your Passport Card and Rent-to-Earn™ savings start automatically with your first day pass, room, or stay.
               </p>
               <button
                 type="button"
@@ -348,12 +348,12 @@ export function BecomeMemberPage({
             </div>
             <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm text-[#201F1F]">
               {[
-                'Founder-engraved Ollur Passport Card',
-                'Priority booking across 10 global regions',
-                'Year-1 1:1 co-op earnings match',
-                'Locked early community rates',
-                'Access to Build-to-Belong steward roles',
-                'Verified Credit Passport from Day 1',
+                'Engraved Ollur Passport Card',
+                'Early booking priority across 10 regions',
+                'Year-1 1:1 savings match',
+                'Locked early member rates',
+                'Access to paid Help-Out host roles',
+                'Verified rent history from Day 1',
               ].map((perk) => (
                 <p key={perk} className="flex items-start gap-2.5">
                   <Check className="w-4 h-4 text-[#0aa3a9] shrink-0 mt-0.5 stroke-[2.5]" />

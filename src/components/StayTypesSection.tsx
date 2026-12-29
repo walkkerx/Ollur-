@@ -21,10 +21,10 @@ function convertUsdRange(range: string, formatFromUsd: (n: number) => string): s
 export function StayTypesSection({ onSelectStayType }: StayTypesSectionProps) {
   const { currency, formatFromUsd, t } = useLocale();
   return (
-    <section id="stay-types" className="bg-white py-16 sm:py-24">
+    <section id="stay-types" className="bg-white py-12 sm:py-16">
       <div className="max-w-[1720px] mx-auto px-5 sm:px-8 xl:px-12">
         <Reveal>
-          <div className="border-t border-[#111111]/40 pt-4 mb-10 flex flex-wrap items-center justify-between gap-2 text-[11px] font-bold uppercase tracking-[0.12em] text-[#201F1F]">
+          <div className="border-t border-[#111111]/40 pt-4 mb-6 flex flex-wrap items-center justify-between gap-2 text-[11px] font-bold uppercase tracking-[0.12em] text-[#201F1F]">
             <span className="inline-flex items-center gap-2">
               <span className="w-1.5 h-1.5 rounded-full bg-[#111111]" aria-hidden="true" />
               Stay types
@@ -32,7 +32,7 @@ export function StayTypesSection({ onSelectStayType }: StayTypesSectionProps) {
             <span>Find your space</span>
           </div>
 
-          <h2 className="font-display text-3xl sm:text-[2.65rem] font-bold tracking-[-0.03em] text-[#111111] mb-10">
+          <h2 className="font-display text-3xl sm:text-[2.5rem] font-bold tracking-[-0.03em] text-[#111111] mb-8">
             {t('stays_title')}
           </h2>
         </Reveal>
@@ -116,7 +116,7 @@ export function StayTypesSection({ onSelectStayType }: StayTypesSectionProps) {
               </div>
               <div className="space-y-2">
                 <h3 className="font-display text-2xl font-bold text-[#111111]">
-                  Micro-Pass &amp; Flex.
+                  Day Pass &amp; Flex Nights.
                 </h3>
                 <p className="text-sm text-[#57534E] leading-relaxed tabular-nums">
                   Desk, solar power &amp; Wi-Fi from{' '}
@@ -144,7 +144,7 @@ export function StayTypesSection({ onSelectStayType }: StayTypesSectionProps) {
 
         {/* Clean Resident Rate Card Table (compact, zero investor jargon) */}
         <Reveal delayMs={160}>
-          <div id="rate-card" className="mt-16 pt-12 border-t border-[#EFEEEA]">
+          <div id="rate-card" className="mt-12 pt-10 border-t border-[#EFEEEA]">
             <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
               <div>
                 <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#bb1e07]">

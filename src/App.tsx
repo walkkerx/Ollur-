@@ -38,7 +38,24 @@ type ActivePage =
   | 'booking'
   | 'list-property'
   | 'communities'
-  | 'become-member';
+  | 'become-member'
+  | 'portal';
+
+const VALID_PORTAL_TABS: PortalTab[] = [
+  'overview',
+  'passport',
+  'coop',
+  'events',
+  'community',
+  'bookings',
+  'waitlist',
+  'inquiries',
+  'properties',
+  'cohorts',
+  'profile',
+  'guides',
+  'admin',
+];
 
 function buildBookingHash(init: BookingModalInit | null): string {
   if (!init) return '#booking/results';
@@ -89,28 +106,37 @@ function parseHashRoute(): {
   page: ActivePage;
   location: Property | null;
   bookingInit: BookingModalInit | null;
+  portalTab: PortalTab | null;
 } {
   if (typeof window === 'undefined') {
-    return { page: 'home', location: null, bookingInit: null };
+    return { page: 'home', location: null, bookingInit: null, portalTab: null };
   }
   const h = window.location.hash;
-  if (h === '#about') return { page: 'about', location: null, bookingInit: null };
-  if (h === '#list-property') return { page: 'list-property', location: null, bookingInit: null };
-  if (h === '#communities') return { page: 'communities', location: null, bookingInit: null };
-  if (h === '#become-member') return { page: 'become-member', location: null, bookingInit: null };
+  if (h === '#about') return { page: 'about', location: null, bookingInit: null, portalTab: null };
+  if (h === '#list-property') return { page: 'list-property', location: null, bookingInit: null, portalTab: null };
+  if (h === '#communities') return { page: 'communities', location: null, bookingInit: null, portalTab: null };
+  if (h === '#become-member') return { page: 'become-member', location: null, bookingInit: null, portalTab: null };
+  if (h === '#portal' || h.startsWith('#portal/')) {
+    const rawTab = h.startsWith('#portal/') ? h.slice('#portal/'.length) : 'overview';
+    const validTab = VALID_PORTAL_TABS.includes(rawTab as PortalTab)
+      ? (rawTab as PortalTab)
+      : 'overview';
+    return { page: 'portal', location: null, bookingInit: null, portalTab: validTab };
+  }
   if (h.startsWith('#location/')) {
     const code = h.slice('#location/'.length).toUpperCase();
     const match = ALL_PROPERTIES.find((p) => p.code.toUpperCase() === code) || null;
-    if (match) return { page: 'location', location: match, bookingInit: null };
+    if (match) return { page: 'location', location: match, bookingInit: null, portalTab: null };
   }
   if (h.startsWith('#booking/results')) {
     return {
       page: 'booking',
       location: null,
       bookingInit: parseBookingHash(h),
+      portalTab: null,
     };
   }
-  return { page: 'home', location: null, bookingInit: null };
+  return { page: 'home', location: null, bookingInit: null, portalTab: null };
 }
 
 function OllurApp() {
@@ -119,8 +145,7 @@ function OllurApp() {
   const [activePage, setActivePage] = useState<ActivePage>(initialRoute.page);
   const [activeLocation, setActiveLocation] = useState<Property | null>(initialRoute.location);
   const [bookingInit, setBookingInit] = useState<BookingModalInit | null>(initialRoute.bookingInit);
-  const [portalOpen, setPortalOpen] = useState(false);
-  const [portalTab, setPortalTab] = useState<PortalTab>('overview');
+  const [portalTab, setPortalTab] = useState<PortalTab>(initialRoute.portalTab || 'overview');
   const [contactOpen, setContactOpen] = useState(false);
   const [policyModal, setPolicyModal] = useState<'privacy' | 'terms' | 'cookies' | null>(null);
 
@@ -154,6 +179,10 @@ function OllurApp() {
       } else if (next.page === 'become-member') {
         setActivePage('become-member');
         setActiveLocation(null);
+      } else if (next.page === 'portal') {
+        setActivePage('portal');
+        setActiveLocation(null);
+        if (next.portalTab) setPortalTab(next.portalTab);
       } else if (next.page === 'location' && next.location) {
         setActivePage('location');
         setActiveLocation(next.location);
@@ -169,6 +198,14 @@ function OllurApp() {
     window.addEventListener('hashchange', syncFromHash);
     return () => window.removeEventListener('hashchange', syncFromHash);
   }, []);
+
+  const openPortal = (tab: PortalTab = 'overview') => {
+    setPortalTab(tab);
+    setActiveLocation(null);
+    setActivePage('portal');
+    window.history.replaceState(null, '', tab === 'overview' ? '#portal' : `#portal/${tab}`);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
   const openLocationPage = (property: Property) => {
     setActiveLocation(property);
@@ -286,10 +323,7 @@ function OllurApp() {
           user={user}
           onExitHome={() => navigateTo('home')}
           onOpenLocation={openLocationPage}
-          onOpenPortal={(tab = 'bookings') => {
-            setPortalTab(tab);
-            setPortalOpen(true);
-          }}
+          onOpenPortal={(tab = 'bookings') => openPortal(tab)}
           onOpenContact={() => setContactOpen(true)}
           onOpenFaqs={() => navigateTo('home', 'faqs')}
           onOpenPolicy={setPolicyModal}
@@ -314,10 +348,7 @@ function OllurApp() {
             }
             onNavigate={navigateTo}
             onOpenBooking={() => openBooking(null)}
-            onOpenPortal={() => {
-              setPortalTab('overview');
-              setPortalOpen(true);
-            }}
+            onOpenPortal={() => openPortal('overview')}
             onOpenContact={() => setContactOpen(true)}
             onSelectProperty={openLocationPage}
           />
@@ -338,16 +369,33 @@ function OllurApp() {
                 onSelectProperty={openLocationPage}
                 onQuickBook={handleQuickBook}
                 onBackHome={() => navigateTo('home')}
+                onOpenGroupBooking={() => openPortal('cohorts')}
               />
             ) : activePage === 'become-member' ? (
               <BecomeMemberPage
                 onBackHome={() => navigateTo('home')}
                 onOpenBooking={() => openBooking(null)}
-                onOpenPortal={() => {
-                  setPortalTab('overview');
-                  setPortalOpen(true);
-                }}
+                onOpenPortal={() => openPortal('overview')}
                 onFindCommunity={() => navigateTo('communities')}
+              />
+            ) : activePage === 'portal' ? (
+              <PortalModal
+                open
+                mode="page"
+                initialTab={portalTab}
+                user={user}
+                onClose={() => navigateTo('home')}
+                onOpenBooking={() => openBooking(null)}
+                onOpenContact={() => setContactOpen(true)}
+                onListProperty={() => navigateTo('list-property')}
+                onTabChange={(nextTab) => {
+                  setPortalTab(nextTab);
+                  window.history.replaceState(
+                    null,
+                    '',
+                    nextTab === 'overview' ? '#portal' : `#portal/${nextTab}`
+                  );
+                }}
               />
             ) : activePage === 'location' && activeLocation ? (
               <LocationDetailPage
@@ -396,26 +444,11 @@ function OllurApp() {
             onNavigateHome={(scrollTarget) => navigateTo('home', scrollTarget)}
             onOpenBooking={() => openBooking(null)}
             onOpenContact={() => setContactOpen(true)}
-            onOpenPortal={() => {
-              setPortalTab('overview');
-              setPortalOpen(true);
-            }}
+            onOpenPortal={() => openPortal('overview')}
             onOpenPolicy={setPolicyModal}
           />
         </>
       )}
-
-      <PortalModal
-        open={portalOpen}
-        initialTab={portalTab}
-        user={user}
-        onClose={() => setPortalOpen(false)}
-        onOpenBooking={() => openBooking(null)}
-        onOpenContact={() => {
-          setPortalOpen(false);
-          setContactOpen(true);
-        }}
-      />
 
       <ContactModal
         open={contactOpen}

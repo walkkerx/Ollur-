@@ -19,26 +19,26 @@ const PASSPORT_CARDS = [
   {
     icon: Zap,
     title: 'Earn 5% → 8% → 10% Stay Credits',
-    copy: 'Every stay and swipe returns credits off your next month, meals, micro-passes, or global travel.',
+    copy: 'Every stay and tap returns credits off your next month, meals, day passes, or travel.',
     imageUrl: OLLUR_MEDIA.heroCourtyard,
   },
 ];
 
 export function LiveBestLifeSection() {
   return (
-    <section id="passport-card" className="bg-[#0aa3a9] text-[#111111] py-16 sm:py-24">
+    <section id="passport-card" className="bg-[#0aa3a9] text-[#111111] py-12 sm:py-16">
       <div className="max-w-[1720px] mx-auto px-5 sm:px-8 xl:px-12">
         <Reveal>
-          <div className="border-t border-[#111111]/30 pt-4 mb-10 flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.12em]">
+          <div className="border-t border-[#111111]/30 pt-4 mb-6 flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.12em]">
             <span className="w-1.5 h-1.5 rounded-full bg-[#111111]" aria-hidden="true" />
             <span>The Ollur Passport Card</span>
           </div>
 
-          <h2 className="font-display text-3xl sm:text-[2.65rem] font-bold tracking-[-0.03em] text-[#111111] max-w-2xl">
-            Live your best builder life with one card
+          <h2 className="font-display text-3xl sm:text-[2.5rem] font-bold tracking-[-0.03em] text-[#111111] max-w-2xl">
+            Live and travel with one simple card
           </h2>
           <p className="mt-3 text-base text-[#111111]/85 max-w-xl">
-            A co-branded Visa/Mastercard that is also your room key. Funded by local rails, settled in local currency — no smartphone required.
+            A payment card that is also your room key. Top up with mobile money, bank transfer, or card — works even when your phone battery dies.
           </p>
         </Reveal>
 
@@ -74,7 +74,7 @@ export function LiveBestLifeSection() {
             {[
               { rate: '5%', label: 'Months 1–3', note: 'of every stay and swipe returns as credits' },
               { rate: '8%', label: 'Months 4–11', note: 'credits grow as you stay longer' },
-              { rate: '10%', label: 'Month 12+', note: 'the maximum rate across every outpost' },
+              { rate: '10%', label: 'Month 12+', note: 'the maximum rate across every house' },
             ].map((tier) => (
               <div key={tier.label} className="rounded-xl bg-white/95 p-5 flex items-baseline gap-4">
                 <span className="font-display text-3xl sm:text-4xl font-extrabold text-[#111111] tabular-nums shrink-0">

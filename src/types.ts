@@ -137,6 +137,9 @@ export interface BookingRecord {
   guestPhone?: string;
   notes?: string;
   status: 'confirmed' | 'pending' | 'cancelled';
+  paymentMethod?: 'momo' | 'mpesa' | 'card' | 'bank' | 'arrival';
+  paymentStatus?: 'pending_settlement' | 'pay_on_arrival' | 'verified';
+  paymentRef?: string;
   createdAt: Timestamp | null;
   updatedAt: Timestamp | null;
 }
@@ -240,3 +243,121 @@ export interface EventRsvpRecord {
   updatedAt: Timestamp | null;
 }
 
+export interface UserProfileRecord {
+  uid: string;
+  displayName: string;
+  email: string;
+  photoURL?: string;
+  preferredCountry: CountryFilter;
+  notifyEmail?: boolean;
+  notifyWhatsapp?: boolean;
+  whatsappNumber?: string;
+  verificationStatus?: 'unverified' | 'submitted' | 'verified';
+  idDocumentType?: string;
+  passportCardRequested?: boolean;
+  createdAt: Timestamp | null;
+  updatedAt: Timestamp | null;
+}
+
+export type LookingForTag = 'roommates' | 'study-group' | 'cofounder' | 'friends' | 'mentoring';
+
+export interface CommunityProfileRecord {
+  id: string;
+  userId: string;
+  displayName: string;
+  homePropertyCode: PropertyCode;
+  homeCity: string;
+  craft: string;
+  lookingFor: LookingForTag;
+  bio?: string;
+  createdAt: Timestamp | null;
+  updatedAt: Timestamp | null;
+}
+
+export type CommunityPostTopic = 'general' | 'roommate' | 'study' | 'event' | 'marketplace';
+
+export interface CommunityPostRecord {
+  id: string;
+  userId: string;
+  authorName: string;
+  propertyCode: PropertyCode;
+  topic: CommunityPostTopic;
+  body: string;
+  createdAt: Timestamp | null;
+  updatedAt: Timestamp | null;
+}
+
+export type WorkShiftRole = 'hosting' | 'garden' | 'solar' | 'mentoring' | 'kitchen';
+
+export interface WorkShiftRecord {
+  id: string;
+  userId: string;
+  memberName: string;
+  propertyCode: PropertyCode;
+  propertyName: string;
+  role: WorkShiftRole;
+  shiftDate: string; // YYYY-MM-DD
+  hours: number;
+  notes?: string;
+  status: 'scheduled' | 'completed' | 'cancelled';
+  createdAt: Timestamp | null;
+  updatedAt: Timestamp | null;
+}
+
+export interface TransferRequestRecord {
+  id: string;
+  userId: string;
+  bookingId: string;
+  bookingRef: string;
+  fromPropertyCode: PropertyCode;
+  toPropertyCode: PropertyCode;
+  toPropertyName: string;
+  preferredDate: string; // YYYY-MM-DD
+  reason?: string;
+  status: 'pending' | 'approved' | 'declined';
+  createdAt: Timestamp | null;
+  updatedAt: Timestamp | null;
+}
+
+export interface InquiryMessageRecord {
+  id: string;
+  senderId: string;
+  senderName: string;
+  senderRole: 'member' | 'admin';
+  body: string;
+  createdAt: Timestamp | null;
+}
+
+export interface CohortRequestRecord {
+  id: string;
+  userId: string;
+  orgName: string;
+  contactName: string;
+  contactEmail: string;
+  propertyCode: PropertyCode;
+  propertyName: string;
+  groupSize: number;
+  preferredMoveIn: string; // YYYY-MM-DD
+  stayLength: string;
+  notes?: string;
+  adminNote?: string;
+  status: 'submitted' | 'reviewing' | 'quoted' | 'declined';
+  createdAt: Timestamp | null;
+  updatedAt: Timestamp | null;
+}
+
+export interface PropertyListingRecord {
+  id: string;
+  userId: string;
+  ownerName: string;
+  ownerEmail: string;
+  city: string;
+  region: Country;
+  propertyType: string;
+  estimatedBeds: number;
+  notes?: string;
+  adminNote?: string;
+  status: 'submitted' | 'reviewing' | 'approved' | 'declined';
+  createdAt: Timestamp | null;
+  updatedAt: Timestamp | null;
+}

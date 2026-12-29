@@ -1,16 +1,18 @@
 import { useMemo, useState } from 'react';
-import { ArrowLeft, ArrowRight, LayoutGrid, Map as MapIcon, MapPin, Search } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, LayoutGrid, Map as MapIcon, MapPin, Scale, Search, Users } from 'lucide-react';
 import { CORRIDOR_META, STUDENT_PROPERTIES } from '../data/properties';
 import { useLocale } from '../contexts/LocaleContext';
 import type { CountryFilter, Property } from '../types';
 import { GlobalRouteMap } from './GlobalRouteMap';
 import { ResilientImage } from './ResilientImage';
 import { Reveal } from './Reveal';
+import { CompareDrawer } from './CompareDrawer';
 
 interface FindCommunityPageProps {
   onSelectProperty: (property: Property) => void;
   onQuickBook: (property: Property) => void;
   onBackHome: () => void;
+  onOpenGroupBooking?: () => void;
 }
 
 const FOCUS_TAGS = [
@@ -39,12 +41,31 @@ export function FindCommunityPage({
   onSelectProperty,
   onQuickBook,
   onBackHome,
+  onOpenGroupBooking,
 }: FindCommunityPageProps) {
   const { formatFromUsd, t } = useLocale();
   const [region, setRegion] = useState<CountryFilter>('All');
   const [focus, setFocus] = useState<FocusTag>('All vibes');
   const [search, setSearch] = useState('');
   const [viewMode, setViewMode] = useState<'cards' | 'map'>('cards');
+  const [compareCodes, setCompareCodes] = useState<Property['code'][]>([]);
+  const [compareOpen, setCompareOpen] = useState(false);
+
+  const selectedCompare = useMemo(
+    () =>
+      compareCodes
+        .map((code) => STUDENT_PROPERTIES.find((p) => p.code === code))
+        .filter((p): p is Property => Boolean(p)),
+    [compareCodes]
+  );
+
+  const toggleCompare = (code: Property['code']) => {
+    setCompareCodes((prev) => {
+      if (prev.includes(code)) return prev.filter((c) => c !== code);
+      if (prev.length >= 3) return prev;
+      return [...prev, code];
+    });
+  };
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -176,25 +197,37 @@ export function FindCommunityPage({
       </section>
 
       {/* Results Band */}
-      <section className="bg-[#B7FFBF]/55 py-12 sm:py-16 min-h-[480px]">
+      <section className="bg-[#B7FFBF]/55 py-12 sm:py-16 min-h-[480px] pb-24">
         <div className="max-w-[1720px] mx-auto px-5 sm:px-8 xl:px-12 space-y-6">
-          <div className="flex items-center justify-between text-xs text-[#3F3C39]">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#3F3C39]">
             <span className="font-bold tabular-nums">
-              Showing {filtered.length} {filtered.length === 1 ? 'community' : 'communities'}
+              Showing {filtered.length} {filtered.length === 1 ? 'community' : 'communities'} · Tap “Compare” on up to 3 houses
             </span>
-            {(region !== 'All' || focus !== 'All vibes' || search.trim() !== '') && (
-              <button
-                type="button"
-                onClick={() => {
-                  setRegion('All');
-                  setFocus('All vibes');
-                  setSearch('');
-                }}
-                className="font-bold text-[#bb1e07] hover:underline cursor-pointer"
-              >
-                Reset filters
-              </button>
-            )}
+            <div className="flex items-center gap-4">
+              {onOpenGroupBooking && (
+                <button
+                  type="button"
+                  onClick={onOpenGroupBooking}
+                  className="inline-flex items-center gap-1.5 font-bold text-[#077b80] hover:underline cursor-pointer"
+                >
+                  <Users className="w-3.5 h-3.5" />
+                  Booking for a school or team?
+                </button>
+              )}
+              {(region !== 'All' || focus !== 'All vibes' || search.trim() !== '') && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setRegion('All');
+                    setFocus('All vibes');
+                    setSearch('');
+                  }}
+                  className="font-bold text-[#bb1e07] hover:underline cursor-pointer"
+                >
+                  Reset filters
+                </button>
+              )}
+            </div>
           </div>
 
           {viewMode === 'map' ? (
@@ -242,9 +275,23 @@ export function FindCommunityPage({
                           <h2 className="font-display text-lg font-bold text-[#111111] leading-snug">
                             {prop.name}
                           </h2>
-                          <span className="text-[10px] font-bold uppercase tracking-wider text-[#57534E] shrink-0 pt-1">
-                            {prop.totalRooms} rooms
-                          </span>
+                          <button
+                            type="button"
+                            onClick={() => toggleCompare(prop.code)}
+                            disabled={!compareCodes.includes(prop.code) && compareCodes.length >= 3}
+                            className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-[10px] font-bold border transition-colors shrink-0 cursor-pointer disabled:opacity-40 ${
+                              compareCodes.includes(prop.code)
+                                ? 'bg-[#111111] border-[#111111] text-[#B7FFBF]'
+                                : 'bg-[#F6F5F1] border-[#D9D6D2] text-[#3F3C39] hover:border-[#111111]'
+                            }`}
+                          >
+                            {compareCodes.includes(prop.code) ? (
+                              <Check className="w-3 h-3" />
+                            ) : (
+                              <Scale className="w-3 h-3" />
+                            )}
+                            {compareCodes.includes(prop.code) ? 'Added' : 'Compare'}
+                          </button>
                         </div>
                         <p className="text-xs text-[#57534E] line-clamp-2 leading-relaxed">
                           {prop.tagline}
@@ -290,6 +337,20 @@ export function FindCommunityPage({
           )}
         </div>
       </section>
+
+      <CompareDrawer
+        selected={selectedCompare}
+        modalOpen={compareOpen}
+        onOpenModal={() => setCompareOpen(true)}
+        onCloseModal={() => setCompareOpen(false)}
+        onRemove={(code) => setCompareCodes((prev) => prev.filter((c) => c !== code))}
+        onClear={() => {
+          setCompareCodes([]);
+          setCompareOpen(false);
+        }}
+        onSelectProperty={onSelectProperty}
+        onQuickBook={onQuickBook}
+      />
     </div>
   );
 }

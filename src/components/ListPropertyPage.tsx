@@ -34,6 +34,7 @@ import {
 } from 'lucide-react';
 import { OLLUR_MEDIA } from '../data/ollurMedia';
 import { CORRIDOR_META } from '../data/properties';
+import type { Country } from '../types';
 import {
   db,
   generateDocId,
@@ -52,56 +53,56 @@ interface ListPropertyPageProps {
 const BENEFITS = [
   {
     icon: TrendingUp,
-    title: 'Optimized Earnings',
-    copy: 'Fill every square metre across Builder Pods, Private En-suites, Micro-Passes, and flex nights instead of relying on seasonal tourists.',
+    title: 'Steady Year-Round Income',
+    copy: 'Fill every bed across shared pods, private rooms, day passes, and short stays instead of relying only on seasonal tourists.',
   },
   {
     icon: Zap,
-    title: 'Simplified Operations',
-    copy: 'OllurOS automates calendars, payouts, messaging, and maintenance tasks so you earn steady yield without running a daily front desk.',
+    title: 'Simpler Operations',
+    copy: 'OllurOS handles calendars, payouts, guest messages, and maintenance tasks so you earn steady income without running a daily front desk.',
   },
   {
     icon: Hammer,
-    title: 'Build-to-Belong Stewards',
-    copy: 'Trusted residents earn rent credits, Freestay nights, and Rent-to-Earn™ co-op earnings by supporting upkeep and welcoming newcomers.',
+    title: 'Resident Help-Out Program',
+    copy: 'Trusted residents earn rent credits, free nights, and future-home savings by helping with upkeep and welcoming newcomers.',
   },
   {
     icon: Users,
-    title: 'Curated Builder Cohorts',
-    copy: 'Host university students, bootcamp fellows, founders, and NGO teams through partner cohorts rather than unvetted transient traffic.',
+    title: 'Welcoming House Members',
+    copy: 'Host university students, bootcamp fellows, founders, and visiting teams through partner groups rather than unvetted drop-in traffic.',
   },
   {
     icon: Globe,
-    title: 'Global Network Exposure',
+    title: 'Global Network Reach',
     copy: 'Featured across 10 regions with roaming members carrying one Ollur Passport Card.',
   },
   {
     icon: Layers,
-    title: 'Integrated OllurOS Suite',
+    title: 'All-in-One Software Included',
     copy: 'Replace spreadsheets, separate booking tools, and scattered chat threads — included free with every partnership.',
   },
 ];
 
 const CMS_FEATURES = [
-  { icon: Globe, title: 'Channel Manager', copy: 'Sync vacant flex nights across Airbnb, Booking.com, VRBO, and direct Ollur channels.' },
-  { icon: Calendar, title: 'Unified Calendar Sync', copy: 'Prevent double bookings across monthly pods, daily Micro-Passes, and short stays.' },
-  { icon: MessageSquare, title: 'Unified Messaging', copy: 'Email, SMS, WhatsApp, and partner messages organized inside one shared inbox.' },
-  { icon: Headphones, title: 'Concierge Support', copy: 'Regional onboarding operators configure floor plans, pricing tiers, and NFC door readers.' },
-  { icon: TrendingUp, title: 'Dynamic Pricing', copy: 'Adjust pod and flex-night pricing around university intakes and regional sprint weeks.' },
-  { icon: Receipt, title: 'Automated Statements', copy: 'Clear daily and monthly 65/35 room-revenue split statements with zero manual bookkeeping.' },
+  { icon: Globe, title: 'Channel Manager', copy: 'Sync open short-stay nights across Airbnb, Booking.com, VRBO, and direct Ollur bookings.' },
+  { icon: Calendar, title: 'Shared Calendar', copy: 'Prevent double bookings across monthly rooms, day passes, and short stays.' },
+  { icon: MessageSquare, title: 'One Shared Inbox', copy: 'Email, SMS, WhatsApp, and partner messages organized in one clean place.' },
+  { icon: Headphones, title: 'Hands-On Setup', copy: 'Local onboarding leads set up floor plans, pricing, and smart door readers for you.' },
+  { icon: TrendingUp, title: 'Smart Pricing', copy: 'Adjust room and night prices around university terms and local event weeks.' },
+  { icon: Receipt, title: 'Monthly Payout Statements', copy: 'Clear daily and monthly 65/35 revenue-share statements with no manual spreadsheets.' },
   { icon: Wallet, title: 'Local & Global Payments', copy: 'Collect rent via MoMo, M-Pesa, bank transfer, UPI, Pix, or Visa/Mastercard automatically.' },
-  { icon: BarChart3, title: 'Custom Reports', copy: 'Track occupancy, average stay length, pass utilization, and net host payouts.' },
-  { icon: ClipboardList, title: 'Task Management', copy: 'Assign cleaning, maintenance, and retrofit checklists to house leads and stewards.' },
-  { icon: Smartphone, title: 'Mobile Hub Control', copy: 'Approve check-ins, monitor smart locks, and message residents from any phone.' },
-  { icon: Users, title: 'Cohort & Member CRM', copy: 'Manage waitlists, university renewals, and incoming builder cohorts in one place.' },
-  { icon: Sparkles, title: 'Occupancy Analytics', copy: 'Forecast intake gaps 60 days ahead and trigger automated Micro-Pass promotions.' },
+  { icon: BarChart3, title: 'Simple Reports', copy: 'Track occupancy, average stay length, pass usage, and net owner payouts.' },
+  { icon: ClipboardList, title: 'Task Checklists', copy: 'Assign cleaning, repair, and upgrade checklists to house leads and helpers.' },
+  { icon: Smartphone, title: 'Mobile Control', copy: 'Approve check-ins, monitor smart locks, and message residents from any phone.' },
+  { icon: Users, title: 'Group & Member Bookings', copy: 'Manage waitlists, university renewals, and incoming resident groups in one place.' },
+  { icon: Sparkles, title: 'Occupancy Forecasts', copy: 'Spot open dates 60 days ahead and fill gaps automatically with day passes.' },
 ];
 
 const ADD_ONS = [
-  { icon: Store, title: 'Community Marketplace', copy: 'Local laundry, canteen suppliers, and solar maintenance vendors.' },
-  { icon: TrendingUp, title: 'Retrofit Partner Support', copy: 'Fast 14–60 day upgrades coordinated with local contractors.' },
-  { icon: Lock, title: 'NFC Smart Locks Manager', copy: 'Sync every Passport Card directly with gates, pods, and lounges.' },
-  { icon: MessageSquare, title: 'House Lead Assistant', copy: 'Automated check-in guides, quiet-hour reminders, and issue routing.' },
+  { icon: Store, title: 'Local Service Partners', copy: 'Trusted laundry, kitchen suppliers, and solar repair teams nearby.' },
+  { icon: TrendingUp, title: 'Upgrade Support', copy: 'Fast 14–60 day room refreshes coordinated with local contractors.' },
+  { icon: Lock, title: 'Smart Door Locks', copy: 'Sync every Passport Card directly with gates, rooms, and lounges.' },
+  { icon: MessageSquare, title: 'Host Assistant', copy: 'Automatic check-in guides, quiet-hour reminders, and repair routing.' },
 ];
 
 const COMPARABLE_ROWS: Array<{
@@ -111,69 +112,69 @@ const COMPARABLE_ROWS: Array<{
   ota: string | boolean | 'partial';
   direct: string | boolean | 'partial';
 }> = [
-  { label: 'Aligned revenue model', sub: 'Zero monthly software fee — we only earn when beds fill.', ollur: '65 / 35 split', ota: '15–28%', direct: '0% + ops' },
-  { label: 'Pre-vetted builder & student cohorts', sub: 'University, bootcamp, and accelerator demand year-round.', ollur: true, ota: false, direct: false },
-  { label: 'Build-to-Belong resident stewards', sub: 'Verified upkeep and hosting hours reduce running costs.', ollur: true, ota: false, direct: false },
-  { label: 'OllurOS Management System (CMS)', sub: 'Calendars, inbox, payouts, and maintenance in one workspace.', ollur: true, ota: false, direct: false },
-  { label: 'Ollur Cover damage protection', sub: 'Built-in coverage removes lump-sum deposit friction.', ollur: true, ota: 'partial', direct: false },
-  { label: 'Multi-channel flex-night sync', sub: 'Push vacancies to Airbnb, Booking.com, and direct channels.', ollur: true, ota: false, direct: false },
-  { label: 'Recurring rent & local rails', sub: 'MoMo, M-Pesa, Pix, UPI, bank transfer, and Visa/MC.', ollur: true, ota: 'partial', direct: 'partial' },
+  { label: 'Aligned revenue model', sub: 'No monthly software fee — we only earn when beds fill.', ollur: '65 / 35 split', ota: '15–28%', direct: '0% + ops' },
+  { label: 'Verified student & founder groups', sub: 'Year-round demand from partner schools and programs.', ollur: true, ota: false, direct: false },
+  { label: 'Resident Help-Out shifts', sub: 'Verified hosting and upkeep hours lower running costs.', ollur: true, ota: false, direct: false },
+  { label: 'OllurOS Management Tools', sub: 'Calendars, inbox, payouts, and repairs in one place.', ollur: true, ota: false, direct: false },
+  { label: 'Ollur Cover damage protection', sub: 'Built-in protection reduces big upfront deposits.', ollur: true, ota: 'partial', direct: false },
+  { label: 'Multi-platform night sync', sub: 'Share open nights on Airbnb, Booking.com, and direct.', ollur: true, ota: false, direct: false },
+  { label: 'Monthly rent & local payments', sub: 'MoMo, M-Pesa, Pix, UPI, bank transfer, and cards.', ollur: true, ota: 'partial', direct: 'partial' },
 ];
 
 const ONBOARDING_STEPS = [
-  { step: '01', title: 'Submit your property', copy: 'Share your city, room count, and photos. Virtual walkthrough within 48 hours.' },
-  { step: '02', title: 'Retrofit & list on OllurOS', copy: 'We set up floor plans, fibre/solar standards, NFC locks, and channel syncing.' },
-  { step: '03', title: 'Activate cohorts & payouts', copy: 'Residents check in with their Ollur Passport Card and payouts run automatically.' },
+  { step: '01', title: 'Submit your property', copy: 'Share your city, room count, and notes. We schedule a quick video walkthrough within 48 hours.' },
+  { step: '02', title: 'Upgrade & list on OllurOS', copy: 'We set up room layouts, Wi-Fi and backup-power standards, smart locks, and calendars.' },
+  { step: '03', title: 'Welcome members & get paid', copy: 'Residents check in with their Ollur Passport Card and payouts run automatically.' },
 ];
 
 const NINE_POINT_STANDARD = [
-  { icon: Users, title: 'Values Alignment', copy: 'A welcoming builder-first house grounded in respect, focus, and mutual care.' },
-  { icon: MessageSquare, title: 'Shared Commons', copy: 'Lounge, dining table, or courtyard where meals and demo nights happen.' },
-  { icon: BedDouble, title: 'Private Rooms & Lockable Pods', copy: 'Dedicated sleep privacy with real mattresses, shelves, power, and curtains.' },
-  { icon: Building2, title: 'Minimum 6+ Capacity', copy: 'Villas, guesthouses, or blocks hosting at least 6 residents comfortably.' },
-  { icon: Sparkles, title: 'Coworking Equipped', copy: 'Bright desk space with ergonomic seating and surge-protected power.' },
-  { icon: Layers, title: 'Fully Furnished', copy: 'Move-in-ready bedrooms, storage, linens, kitchen gear, and lounge furniture.' },
-  { icon: Calendar, title: 'Flexible Stays', copy: 'Support daily Micro-Passes, Flex Nights, weekly pods, and yearly residencies.' },
-  { icon: Wifi, title: '25/5+ Mbps Broadband & Solar', copy: 'Fibre or Starlink internet backed by solar/inverter power.' },
-  { icon: Zap, title: 'Utilities & Safety Included', copy: 'One bill covering water, electricity, Wi-Fi, NFC entry, and house-lead care.' },
+  { icon: Users, title: 'Warm Community Culture', copy: 'A welcoming house grounded in respect, focus, and looking out for each other.' },
+  { icon: MessageSquare, title: 'Shared Living Spaces', copy: 'Lounge, dining table, or courtyard where shared meals and events happen.' },
+  { icon: BedDouble, title: 'Private Rooms & Lockable Pods', copy: 'Dedicated sleeping privacy with good mattresses, shelves, power, and curtains.' },
+  { icon: Building2, title: 'Minimum 6+ Beds', copy: 'Villas, guesthouses, or apartments hosting at least 6 residents comfortably.' },
+  { icon: Sparkles, title: 'Work-Ready Desks', copy: 'Bright workspace with comfortable seating and protected power outlets.' },
+  { icon: Layers, title: 'Fully Furnished', copy: 'Move-in-ready bedrooms, storage, linens, kitchen gear, and lounge seating.' },
+  { icon: Calendar, title: 'Flexible Stays', copy: 'Support day passes, short nights, weekly pods, and year-long stays.' },
+  { icon: Wifi, title: 'Reliable Internet & Backup Power', copy: 'Fibre or Starlink Wi-Fi backed by solar or inverter power.' },
+  { icon: Zap, title: 'Bills & Safety Included', copy: 'One simple price covering water, power, Wi-Fi, smart entry, and house-lead care.' },
 ];
 
 const HOST_FAQS = [
   {
-    q: 'What is the value of adding my building to Ollur?',
-    a: 'Steady year-round occupancy backed by university, bootcamp, and builder cohorts — plus free OllurOS software, Passport Card payments, and built-in Ollur Cover protection.',
+    q: 'What is the benefit of adding my building to Ollur?',
+    a: 'Steady year-round bookings from students, fellows, and remote workers — plus free OllurOS software, Passport Card payments, and built-in Ollur Cover protection.',
   },
   {
-    q: 'What services does OllurOS include?',
-    a: 'Unified calendars, multi-channel flex-night sync, recurring rent collection across local rails, automated 65/35 payout statements, NFC smart-lock sync, maintenance checklists, and cohort CRM.',
+    q: 'What does OllurOS include?',
+    a: 'Shared calendars, Airbnb/Booking.com sync, automatic rent collection via MoMo, M-Pesa, bank, or card, monthly payout statements, smart-lock control, repair checklists, and group bookings.',
   },
   {
     q: 'How long are partnership agreements?',
-    a: 'Standard operating partnerships run 24–36 months for converted outposts with transparent exit terms. Host-listed properties can start with a flexible 6-month pilot.',
+    a: 'Standard operating partnerships run 24–36 months for converted houses with clear exit terms. Host-listed properties can start with a flexible 6-month trial.',
   },
   {
-    q: 'Can I still list vacant rooms on Airbnb or Booking.com?',
-    a: 'Yes. OllurOS syncs empty flex nights with external booking platforms automatically without risking double bookings.',
+    q: 'Can I still list open rooms on Airbnb or Booking.com?',
+    a: 'Yes. OllurOS syncs open short-stay nights with external booking sites automatically without risking double bookings.',
   },
   {
-    q: 'How are residents and cohorts vetted?',
-    a: 'Every resident verifies ID, accepts house rules, and joins via their Ollur Passport profile — alongside pre-vetted blocks from partner universities, bootcamps, and NGOs.',
+    q: 'How are residents and guests vetted?',
+    a: 'Every resident verifies their ID, accepts house rules, and joins via their Ollur Passport profile — alongside trusted groups from partner schools and programs.',
   },
   {
     q: 'How many regions does Ollur cover?',
-    a: '43 anchor outposts across 10 global regions — from East, West, Southern, and North Africa to Northern Europe, Iberia, South/Southeast/East Asia, and the Americas.',
+    a: '43 houses across 10 global regions — from East, West, Southern, and North Africa to Northern Europe, Iberia, South/Southeast/East Asia, and the Americas.',
   },
   {
-    q: 'Can Ollur operate the property for me?',
-    a: 'Yes. Our default 65/35 model deploys an on-site house lead, Build-to-Belong stewards, cleaning, and security. Hands-on hosts can also choose a direct 15% software-enabled model.',
+    q: 'Can Ollur run the property for me?',
+    a: 'Yes. Our default 65/35 model provides an on-site house lead, resident helpers, cleaning, and security. Hands-on owners can also choose a direct 15% software-enabled option.',
   },
   {
-    q: 'How does Build-to-Belong help hosts?',
-    a: 'Residents contribute verified hours on upkeep, gardening, mentoring, and hosting in exchange for rent discounts, Freestay nights, and Rent-to-Earn™ co-op savings.',
+    q: 'How does the Help-Out shift program help owners?',
+    a: 'Residents put in verified hours on upkeep, gardening, mentoring, and welcoming guests in exchange for rent discounts, free nights, and future-home savings.',
   },
   {
     q: 'Is there any crypto token involved?',
-    a: 'Never. All rent, payouts, deposits, and co-op savings settle cleanly in local fiat currency via regulated banking and mobile-money rails.',
+    a: 'Never. All rent, payouts, deposits, and savings are tracked in real money through regulated banks and mobile-money providers.',
   },
 ];
 
@@ -255,21 +256,22 @@ export function ListPropertyPage({ user, onBackHome }: ListPropertyPageProps) {
       }
     }
 
-    const id = generateDocId('inq');
-    const summary = `[PROPERTY LISTING] ${trimmedCity} (${region}) · ${format} · ~${beds} rooms/beds. ${notes.trim()}`.slice(
-      0,
-      1200
-    );
+    const parsedBeds = Math.min(500, Math.max(1, Math.round(Number(beds) || 1)));
+    const trimmedNotes = notes.trim().slice(0, 1000);
+    const id = generateDocId('prop');
 
     setSubmitting(true);
     try {
-      await setDoc(doc(db, 'inquiries', id), {
+      await setDoc(doc(db, 'propertyListings', id), {
         userId: activeUser.uid,
-        name: trimmedName.slice(0, 120),
-        email: trimmedEmail.slice(0, 160),
-        topic: 'general',
-        message: summary,
-        status: 'open',
+        ownerName: trimmedName.slice(0, 120),
+        ownerEmail: trimmedEmail.slice(0, 160),
+        city: trimmedCity.slice(0, 80),
+        region: region as Country,
+        propertyType: format.slice(0, 80),
+        estimatedBeds: parsedBeds,
+        ...(trimmedNotes ? { notes: trimmedNotes } : {}),
+        status: 'submitted',
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp(),
       });
@@ -277,7 +279,7 @@ export function ListPropertyPage({ user, onBackHome }: ListPropertyPageProps) {
       setNotes('');
     } catch (error) {
       setErrorMsg('Could not submit right now. Please try again.');
-      handleFirestoreError(error, OperationType.CREATE, `inquiries/${id}`);
+      handleFirestoreError(error, OperationType.CREATE, `propertyListings/${id}`);
     } finally {
       setSubmitting(false);
     }
@@ -304,10 +306,10 @@ export function ListPropertyPage({ user, onBackHome }: ListPropertyPageProps) {
                 For Landlords &amp; Property Hosts
               </p>
               <h1 className="font-display text-4xl sm:text-5xl lg:text-[3.5rem] font-bold tracking-[-0.03em] leading-[1.06] text-[#111111]">
-                Turn your building into an Ollur outpost.
+                Turn your building into an Ollur house.
               </h1>
               <p className="text-base text-[#57534E] leading-relaxed max-w-xl">
-                Consistent occupancy from university, bootcamp, and builder cohorts — with free OllurOS management software, fast 14–60 day onboarding, and built-in Ollur Cover protection.
+                Steady occupancy from students, fellows, and remote workers — with free OllurOS management tools, fast 14–60 day setup, and built-in Ollur Cover protection.
               </p>
               <div className="flex flex-wrap gap-3 pt-1">
                 <a
@@ -325,9 +327,9 @@ export function ListPropertyPage({ user, onBackHome }: ListPropertyPageProps) {
                 </a>
               </div>
               <div className="pt-3 flex flex-wrap gap-x-8 gap-y-2 text-xs text-[#57534E] border-t border-[#EFEEEA]">
-                <span><strong className="text-[#111111]">14–60 day</strong> onboarding</span>
+                <span><strong className="text-[#111111]">14–60 day</strong> setup</span>
                 <span><strong className="text-[#111111]">$0 / mo</strong> OllurOS software</span>
-                <span><strong className="text-[#111111]">65 / 35</strong> aligned room split</span>
+                <span><strong className="text-[#111111]">65 / 35</strong> revenue split</span>
               </div>
             </div>
 
@@ -335,7 +337,7 @@ export function ListPropertyPage({ user, onBackHome }: ListPropertyPageProps) {
               <div className="rounded-3xl overflow-hidden aspect-[4/3] bg-[#EFEEEA] shadow-md">
                 <ResilientImage
                   src={OLLUR_MEDIA.heroCourtyard}
-                  alt="Converted Ollur outpost villa courtyard"
+                  alt="Converted Ollur house villa courtyard"
                   className="w-full h-full object-cover"
                 />
               </div>
@@ -428,17 +430,17 @@ export function ListPropertyPage({ user, onBackHome }: ListPropertyPageProps) {
             <div className="lg:col-span-6 lg:order-2 rounded-2xl overflow-hidden aspect-[16/10] bg-[#EFEEEA]">
               <ResilientImage
                 src={OLLUR_MEDIA.campusExterior}
-                alt="Fast onboarding walkthrough at an Ollur outpost"
+                alt="Fast onboarding walkthrough at an Ollur house"
                 className="w-full h-full object-cover"
               />
             </div>
             <div className="lg:col-span-6 lg:order-1 space-y-3">
-              <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#bb1e07]">Concierge Onboarding</p>
+              <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#bb1e07]">Hands-On Setup</p>
               <h3 className="font-display text-2xl sm:text-3xl font-bold text-[#111111]">
                 We handle the setup, pricing, and smart-lock rollout.
               </h3>
               <p className="text-sm text-[#57534E] leading-relaxed">
-                Share your floor plan and photos — our regional ops lead prepares room layouts, fibre/solar checklists, Passport NFC readers, and listings in as little as 14 days for Tier 1 villas.
+                Share your floor plan and photos — our local setup team prepares room layouts, internet/power checklists, smart card readers, and listings in as little as 14 days for smaller houses.
               </p>
             </div>
           </div>
@@ -446,9 +448,9 @@ export function ListPropertyPage({ user, onBackHome }: ListPropertyPageProps) {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             <div className="lg:col-span-6 rounded-2xl bg-[#E9FFED] border border-[#111111]/10 p-6 space-y-2.5">
               {[
-                { role: 'Check-in & Resident Welcome', reward: 'Rent credits + Co-op savings' },
-                { role: 'Lounge & Solar Upkeep Checks', reward: 'Freestay nights' },
-                { role: 'Cohort Hosting & Study Groups', reward: 'Paid Hub Steward track' },
+                { role: 'Check-in & Resident Welcome', reward: 'Rent credits + Home savings' },
+                { role: 'Lounge & Solar Upkeep Checks', reward: 'Free stay nights' },
+                { role: 'Study Groups & House Hosting', reward: 'Paid House Host track' },
               ].map((item) => (
                 <div
                   key={item.role}
@@ -460,12 +462,12 @@ export function ListPropertyPage({ user, onBackHome }: ListPropertyPageProps) {
               ))}
             </div>
             <div className="lg:col-span-6 space-y-3">
-              <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#077b80]">Build-to-Belong Workforce</p>
+              <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#077b80]">Resident Help-Out Shifts</p>
               <h3 className="font-display text-2xl sm:text-3xl font-bold text-[#111111]">
                 Our residents help keep your building thriving.
               </h3>
               <p className="text-sm text-[#57534E] leading-relaxed">
-                Instead of relying solely on costly outside contractors, verified members earn rent credits, Freestay nights, and Rent-to-Earn™ co-op earnings supporting everyday hub care.
+                Instead of relying solely on costly outside contractors, verified members earn rent credits, free nights, and Rent-to-Earn™ future-home savings helping with everyday house care.
               </p>
             </div>
           </div>
@@ -750,7 +752,7 @@ export function ListPropertyPage({ user, onBackHome }: ListPropertyPageProps) {
                 </div>
                 <h3 className="font-display text-2xl font-bold text-[#111111]">Property received</h3>
                 <p className="text-sm text-[#57534E] max-w-md mx-auto">
-                  Our regional onboarding lead has received your submission. Track responses anytime inside <strong>My Ollur → Inquiries</strong>.
+                  Your property has been saved to our owner review queue. Our local team will email you within 48 hours, and you can also check status in <strong>My Ollur</strong>.
                 </p>
                 <button
                   type="button"

@@ -1,14 +1,28 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { User } from 'firebase/auth';
-import { doc, serverTimestamp, setDoc } from 'firebase/firestore';
 import {
+  collection,
+  doc,
+  getDocs,
+  limit,
+  query,
+  serverTimestamp,
+  setDoc,
+  where,
+} from 'firebase/firestore';
+import {
+  AlertTriangle,
+  Building2,
   Calendar,
   Check,
   CheckCircle2,
+  CreditCard,
   Loader2,
   MapPin,
   Search,
+  Smartphone,
   Users,
+  Wallet,
 } from 'lucide-react';
 import {
   ALL_PROPERTIES,
@@ -25,7 +39,7 @@ import {
   OperationType,
   signInWithGoogle,
 } from '../firebase';
-import type { Property, PropertyCode, RoomOption, StayType } from '../types';
+import type { BookingRecord, Property, PropertyCode, RoomOption, StayType } from '../types';
 import type { BookingModalInit } from './BookingModal';
 import type { PortalTab } from './PortalModal';
 import { OllurLogo } from './Navbar';
@@ -43,25 +57,65 @@ interface BookingResultsPageProps {
   onSyncUrlParams: (nextInit: BookingModalInit) => void;
 }
 
+type PaymentMethodId = 'momo' | 'mpesa' | 'card' | 'bank' | 'arrival';
+
+const PAYMENT_METHODS: Array<{
+  id: PaymentMethodId;
+  label: string;
+  hint: string;
+  icon: typeof Smartphone;
+}> = [
+  {
+    id: 'momo',
+    label: 'MTN MoMo',
+    hint: 'Share reference with house team',
+    icon: Smartphone,
+  },
+  {
+    id: 'mpesa',
+    label: 'M-Pesa',
+    hint: 'Mobile money settlement ref',
+    icon: Smartphone,
+  },
+  {
+    id: 'card',
+    label: 'Visa / Mastercard',
+    hint: 'Invoice link sent by house lead',
+    icon: CreditCard,
+  },
+  {
+    id: 'bank',
+    label: 'Bank Transfer',
+    hint: 'Local or international bank ref',
+    icon: Building2,
+  },
+  {
+    id: 'arrival',
+    label: 'Pay on Arrival',
+    hint: 'Settle at check-in desk',
+    icon: Wallet,
+  },
+];
+
 const EXTRAS = [
   {
     id: 'meal-bundle',
-    title: 'Canteen Meal Bundle (20 meals)',
-    description: 'Local bowls, rice, rolex and coffee loaded onto your Ollur Passport Card.',
+    title: 'House Meal Bundle (20 meals)',
+    description: 'Daily home-cooked meals and coffee loaded onto your Ollur Passport Card.',
     priceUsd: 24,
     billing: 'monthly' as const,
   },
   {
     id: 'airport-pickup',
     title: 'Airport Pickup & Flex Check-In',
-    description: 'Pickup straight to the house arranged by the on-site house lead.',
+    description: 'Ride straight to the house arranged by the on-site host.',
     priceUsd: 18,
     billing: 'one-off' as const,
   },
   {
     id: 'pod-padlock',
-    title: 'Pod Locker Padlock',
-    description: 'Combination steel lock ready at your pod on arrival.',
+    title: 'Locker Padlock',
+    description: 'Combination steel lock ready at your bed or desk on arrival.',
     priceUsd: 5,
     billing: 'one-off' as const,
   },
@@ -95,6 +149,7 @@ export function BookingResultsPage({
   const [selectedExtras, setSelectedExtras] = useState<string[]>([]);
   const [promoCode, setPromoCode] = useState(init?.promoCode || '');
   const [waitlistMode, setWaitlistMode] = useState(Boolean(init?.waitlistMode));
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethodId>('momo');
 
   const [guestName, setGuestName] = useState(user?.displayName || '');
   const [guestEmail, setGuestEmail] = useState(user?.email || '');
@@ -103,7 +158,13 @@ export function BookingResultsPage({
   const [acceptedTerms, setAcceptedTerms] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
-  const [confirmation, setConfirmation] = useState<{ ref: string; isWaitlist: boolean } | null>(null);
+  const [ownActiveBookings, setOwnActiveBookings] = useState<BookingRecord[]>([]);
+  const [confirmation, setConfirmation] = useState<{
+    ref: string;
+    isWaitlist: boolean;
+    paymentMethod?: PaymentMethodId;
+    paymentRef?: string;
+  } | null>(null);
 
   const property = useMemo(
     () => ALL_PROPERTIES.find((p) => p.code === propertyCode) || STUDENT_PROPERTIES[0],
@@ -127,6 +188,39 @@ export function BookingResultsPage({
     () => property.rooms.find((r) => r.id === selectedRoomId) || property.rooms[0],
     [property, selectedRoomId]
   );
+
+  useEffect(() => {
+    if (!user) {
+      setOwnActiveBookings([]);
+      return;
+    }
+    let active = true;
+    async function loadOwnBookings() {
+      try {
+        const snap = await getDocs(
+          query(collection(db, 'bookings'), where('userId', '==', user!.uid), limit(50))
+        );
+        if (!active) return;
+        const rows = snap.docs
+          .map((d) => ({ id: d.id, ...(d.data() as Omit<BookingRecord, 'id'>) }))
+          .filter((b) => b.status !== 'cancelled');
+        setOwnActiveBookings(rows);
+      } catch {
+        // Non-blocking conflict check
+      }
+    }
+    loadOwnBookings();
+    return () => {
+      active = false;
+    };
+  }, [user]);
+
+  const overlappingBooking = useMemo(() => {
+    if (waitlistMode || !checkIn || !checkOut) return null;
+    return (
+      ownActiveBookings.find((b) => b.checkIn <= checkOut && b.checkOut >= checkIn) || null
+    );
+  }, [ownActiveBookings, checkIn, checkOut, waitlistMode]);
 
   useEffect(() => {
     onSyncUrlParams({
@@ -216,6 +310,8 @@ export function BookingResultsPage({
         });
         setConfirmation({ ref: bookingId.toUpperCase().slice(0, 12), isWaitlist: true });
       } else {
+        const payRef = `PAY-${new Date().getFullYear()}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
+        const payStatus = paymentMethod === 'arrival' ? 'pay_on_arrival' : 'pending_settlement';
         await setDoc(doc(db, 'bookings', bookingId), {
           userId: activeUser.uid,
           bookingRef: ref,
@@ -235,11 +331,14 @@ export function BookingResultsPage({
           ...(pricing.matchedPromo ? { promoCode: pricing.matchedPromo.code } : {}),
           ...(guestPhone.trim() ? { guestPhone: guestPhone.trim().slice(0, 40) } : {}),
           ...(notes.trim() ? { notes: notes.trim().slice(0, 600) } : {}),
+          paymentMethod,
+          paymentStatus: payStatus,
+          paymentRef: payRef,
           status: 'confirmed',
           createdAt: serverTimestamp(),
           updatedAt: serverTimestamp(),
         });
-        setConfirmation({ ref, isWaitlist: false });
+        setConfirmation({ ref, isWaitlist: false, paymentMethod, paymentRef: payRef });
       }
     } catch (error) {
       setErrorMsg('Unable to complete booking. Please try again.');
@@ -376,7 +475,33 @@ export function BookingResultsPage({
             <p className="text-sm text-[#57534E]">
               {activeRoom.name} at <strong>{property.name}</strong> has been saved to My Ollur.
             </p>
-            <p className="font-display text-xl font-bold tabular-nums">Ref: {confirmation.ref}</p>
+            <div className="rounded-xl bg-[#F6F5F1] border border-[#EFEEEA] p-4 space-y-1.5 text-left text-xs">
+              <div className="flex justify-between gap-2">
+                <span className="text-[#57534E]">Booking reference</span>
+                <strong className="font-mono text-[#111111]">{confirmation.ref}</strong>
+              </div>
+              {!confirmation.isWaitlist && confirmation.paymentMethod && (
+                <>
+                  <div className="flex justify-between gap-2">
+                    <span className="text-[#57534E]">Payment option</span>
+                    <strong className="text-[#111111]">
+                      {PAYMENT_METHODS.find((m) => m.id === confirmation.paymentMethod)?.label}
+                    </strong>
+                  </div>
+                  {confirmation.paymentRef && (
+                    <div className="flex justify-between gap-2">
+                      <span className="text-[#57534E]">Payment reference</span>
+                      <strong className="font-mono text-[#077b80]">{confirmation.paymentRef}</strong>
+                    </div>
+                  )}
+                </>
+              )}
+            </div>
+            {!confirmation.isWaitlist && (
+              <p className="text-[11px] text-[#57534E] leading-relaxed">
+                No money was charged on this screen. Our house team will send payment instructions using your reference, or you can settle on arrival.
+              </p>
+            )}
             <div className="flex flex-wrap justify-center gap-3 pt-3">
               <button
                 type="button"
@@ -509,47 +634,109 @@ export function BookingResultsPage({
                 )}
 
                 {step === 3 && (
-                  <form id="wbe-form" onSubmit={handleConfirm} className="rounded-xl border border-[#D9D6D2] p-6 space-y-4">
+                  <form id="wbe-form" onSubmit={handleConfirm} className="rounded-xl border border-[#D9D6D2] p-6 space-y-5">
                     {errorMsg && (
                       <p className="text-xs text-[#941705] bg-[#bb1e07]/10 px-3 py-2 rounded-lg">
                         {errorMsg}
                       </p>
                     )}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      <input
-                        type="text"
-                        required
-                        placeholder="Full name"
-                        value={guestName}
-                        onChange={(e) => setGuestName(e.target.value)}
-                        className="h-11 px-3.5 rounded-lg border border-[#D9D6D2] text-sm"
-                      />
-                      <input
-                        type="email"
-                        required
-                        placeholder="Email address"
-                        value={guestEmail}
-                        onChange={(e) => setGuestEmail(e.target.value)}
-                        className="h-11 px-3.5 rounded-lg border border-[#D9D6D2] text-sm"
-                      />
+
+                    {overlappingBooking && (
+                      <div className="rounded-xl border border-amber-300 bg-amber-50 p-3.5 flex items-start gap-2.5 text-xs text-amber-900">
+                        <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-amber-700" />
+                        <div>
+                          <p className="font-bold">You already have a stay overlapping these dates</p>
+                          <p className="mt-0.5">
+                            {overlappingBooking.propertyName} ({overlappingBooking.checkIn} to {overlappingBooking.checkOut}, Ref {overlappingBooking.bookingRef}). You can still continue, or adjust your dates above.
+                          </p>
+                        </div>
+                      </div>
+                    )}
+
+                    <div className="space-y-3">
+                      <p className="text-xs font-bold uppercase tracking-[0.08em] text-[#57534E]">
+                        1. Guest contact
+                      </p>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <input
+                          type="text"
+                          required
+                          placeholder="Full name"
+                          value={guestName}
+                          onChange={(e) => setGuestName(e.target.value)}
+                          className="h-11 px-3.5 rounded-lg border border-[#D9D6D2] text-sm"
+                        />
+                        <input
+                          type="email"
+                          required
+                          placeholder="Email address"
+                          value={guestEmail}
+                          onChange={(e) => setGuestEmail(e.target.value)}
+                          className="h-11 px-3.5 rounded-lg border border-[#D9D6D2] text-sm"
+                        />
+                      </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <input
+                          type="tel"
+                          placeholder="Phone / WhatsApp / MoMo (optional)"
+                          value={guestPhone}
+                          onChange={(e) => setGuestPhone(e.target.value)}
+                          className="h-11 px-3.5 rounded-lg border border-[#D9D6D2] text-sm"
+                        />
+                        <input
+                          type="text"
+                          placeholder="Arrival time or notes (optional)"
+                          value={notes}
+                          onChange={(e) => setNotes(e.target.value)}
+                          className="h-11 px-3.5 rounded-lg border border-[#D9D6D2] text-sm"
+                        />
+                      </div>
                     </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      <input
-                        type="tel"
-                        placeholder="Phone / MoMo (optional)"
-                        value={guestPhone}
-                        onChange={(e) => setGuestPhone(e.target.value)}
-                        className="h-11 px-3.5 rounded-lg border border-[#D9D6D2] text-sm"
-                      />
-                      <input
-                        type="text"
-                        placeholder="Notes (optional)"
-                        value={notes}
-                        onChange={(e) => setNotes(e.target.value)}
-                        className="h-11 px-3.5 rounded-lg border border-[#D9D6D2] text-sm"
-                      />
-                    </div>
-                    <label className="flex items-start gap-2.5 text-xs text-[#57534E] cursor-pointer">
+
+                    {!waitlistMode && (
+                      <div className="space-y-3 pt-2 border-t border-[#EFEEEA]">
+                        <div>
+                          <p className="text-xs font-bold uppercase tracking-[0.08em] text-[#57534E]">
+                            2. How would you like to pay?
+                          </p>
+                          <p className="text-[11px] text-[#57534E] mt-0.5">
+                            No card or mobile wallet is charged today. We save your choice and send a payment reference to complete settlement directly or at check-in.
+                          </p>
+                        </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                          {PAYMENT_METHODS.map((pm) => {
+                            const Icon = pm.icon;
+                            const active = paymentMethod === pm.id;
+                            return (
+                              <button
+                                key={pm.id}
+                                type="button"
+                                onClick={() => setPaymentMethod(pm.id)}
+                                className={`text-left rounded-xl border p-3 flex items-center gap-3 transition-all cursor-pointer ${
+                                  active
+                                    ? 'border-[#111111] bg-[#E9FFED]/60 ring-1 ring-[#111111]'
+                                    : 'border-[#D9D6D2] bg-white hover:border-[#111111]/40'
+                                }`}
+                              >
+                                <span
+                                  className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${
+                                    active ? 'bg-[#111111] text-[#B7FFBF]' : 'bg-[#F6F5F1] text-[#57534E]'
+                                  }`}
+                                >
+                                  <Icon className="w-4 h-4" />
+                                </span>
+                                <span className="min-w-0">
+                                  <span className="block text-xs font-bold text-[#111111]">{pm.label}</span>
+                                  <span className="block text-[10px] text-[#57534E] truncate">{pm.hint}</span>
+                                </span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
+
+                    <label className="flex items-start gap-2.5 text-xs text-[#57534E] cursor-pointer pt-1">
                       <input
                         type="checkbox"
                         checked={acceptedTerms}
@@ -557,7 +744,7 @@ export function BookingResultsPage({
                         className="mt-0.5 accent-[#111111]"
                       />
                       <span>
-                        I accept Ollur house rules and terms (deposit refunded on 30 days’ notice).
+                        I accept Ollur house rules and terms (deposit refunded with 30 days’ notice).
                       </span>
                     </label>
                   </form>
@@ -653,7 +840,7 @@ export function BookingResultsPage({
                   )}
 
                   <p className="text-[10px] text-white/60 text-center">
-                    No payment is required at this step. Local currency settled on arrival.
+                    No card or wallet is charged today. We generate a reference for direct settlement or pay-on-arrival.
                   </p>
                 </div>
               </aside>
