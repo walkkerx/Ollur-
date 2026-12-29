@@ -9,6 +9,7 @@ import {
   ShieldCheck,
   Users,
 } from 'lucide-react';
+import { OLLUR_MEDIA } from '../data/ollurMedia';
 import { ResilientImage } from './ResilientImage';
 import { Reveal } from './Reveal';
 
@@ -17,53 +18,55 @@ interface AboutPageProps {
   onOpenBooking: () => void;
 }
 
-const IMG_BASE = 'https://www.basecampstudent.com/wp-content/uploads';
-
 const STORY_SLIDES = [
   {
     year: '01',
     title: 'Built to beat the squeeze',
     body: 'Most city hostels demand 3–6 months of rent upfront before you even get a key, while daily transport and mobile data eat up the rest. Ollur replaces all those separate bills with one affordable membership.',
-    image: `${IMG_BASE}/2026/02/1300159.jpg`,
+    image: OLLUR_MEDIA.heroLounge,
   },
   {
     year: '02',
     title: 'A normal house, rebuilt around you',
-    body: 'We take welcoming houses and villas near universities and turn them into small campuses: lockable pods, private en-suites, a 24/7 work lounge, solar backup power, Starlink or fibre internet, and a canteen.',
-    image: `${IMG_BASE}/2025/04/10-social-areas.webp`,
+    body: 'We take welcoming houses and warehouses near universities and historic ports and turn them into small campuses: lockable pods, private en-suites, a 24/7 work lounge, backup power, fast fibre or Starlink, and a canteen.',
+    image: OLLUR_MEDIA.campusExterior,
   },
   {
     year: '03',
     title: 'One Passport Card for every door',
-    body: 'Every member receives a co-branded Visa/Mastercard that doubles as a physical NFC room key. Load with MoMo, M-Pesa, bank transfer or Apple Pay, unlock pods even with a dead phone, and earn Stay Credits.',
-    image: `${IMG_BASE}/2025/04/11-study.webp`,
+    body: 'Every member receives a co-branded Visa/Mastercard that doubles as a physical NFC room key. Load with MoMo, M-Pesa, UPI, Pix, bank transfer or Apple Pay, unlock pods even with a dead phone, and earn Stay Credits.',
+    image: OLLUR_MEDIA.passportNfc,
   },
   {
     year: '04',
-    title: 'Six corridors, one membership',
-    body: 'Whether you start in Kampala, Nairobi, Kigali, Lagos, Accra, Cape Town, Cairo, Dubai or London, your card, house rules and Stay Credits travel with you across every outpost.',
-    image: `${IMG_BASE}/2025/04/04.webp`,
+    title: 'A global Hanseatic network for builders',
+    body: 'Inspired by historic trade guilds connecting port cities, one membership links Kampala, Nairobi, Lagos, Lisbon, Hamburg, Tallinn, Bengaluru, Singapore, Tokyo, Medellín, New York, and Austin.',
+    image: OLLUR_MEDIA.heroCourtyard,
   },
 ];
 
 const KEY_NUMBERS = [
-  { icon: Globe2, label: 'Hubs Planned', value: '212' },
-  { icon: Building2, label: 'Corridors', value: '06' },
-  { icon: Users, label: 'Countries', value: '39+' },
-  { icon: BedDouble, label: 'Micro-Pass / day', value: '$0.80' },
+  { icon: Globe2, label: 'Global Regions', value: '10' },
+  { icon: Building2, label: 'Anchor Cities', value: '43' },
+  { icon: Users, label: 'Countries', value: '30+' },
+  { icon: BedDouble, label: 'Micro-Pass / day', value: '$2.50' },
   { icon: CreditCard, label: 'Stay Credits Back', value: '5–10%' },
   { icon: ShieldCheck, label: 'Power & Internet', value: '24/7' },
 ];
 
 const PARTNERS = [
-  'Makerere Corridor',
-  'Silicon Savannah',
-  'Yaba Tech Hub',
-  'Kigali Innovation',
-  'Zanzibar Sprints',
-  'Legon Campus',
-  'Point E Dakar',
-  'Woodstock CT',
+  'Kampala Kikoni',
+  'Nairobi Kilimani',
+  'Lagos Yaba',
+  'Hamburg HafenCity',
+  'Tallinn Kalamaja',
+  'Lisbon Ribeira',
+  'Bengaluru Indiranagar',
+  'Singapore Kampong',
+  'Tokyo Shibuya',
+  'Medellín El Poblado',
+  'Austin Eastside',
+  'São Paulo Vila Madalena',
 ];
 
 export function AboutPage({ onDiscoverLocations, onOpenBooking }: AboutPageProps) {
@@ -80,8 +83,8 @@ export function AboutPage({ onDiscoverLocations, onOpenBooking }: AboutPageProps
           </h1>
           <div className="mt-10 sm:mt-12 rounded-2xl overflow-hidden aspect-[16/8.2] max-w-6xl mx-auto bg-[#EFEEEA]">
             <ResilientImage
-              src={`${IMG_BASE}/2025/04/10-social-areas.webp`}
-              alt="Inside an Ollur coliving lounge"
+              src={OLLUR_MEDIA.heroDining}
+              alt="Diverse builders gathered for dinner inside an Ollur coliving lounge"
               className="w-full h-full object-cover"
             />
           </div>
@@ -257,14 +260,14 @@ export function AboutPage({ onDiscoverLocations, onOpenBooking }: AboutPageProps
           <div className="lg:col-span-7 grid grid-cols-2 gap-5">
             <div className="rounded-2xl overflow-hidden aspect-[4/5] bg-[#EFEEEA]">
               <ResilientImage
-                src={`${IMG_BASE}/2025/04/02.webp`}
+                src={OLLUR_MEDIA.builderPod}
                 alt="Ollur builder pod interior"
                 className="w-full h-full object-cover"
               />
             </div>
             <div className="rounded-2xl overflow-hidden aspect-[4/5] bg-[#EFEEEA] mt-8">
               <ResilientImage
-                src={`${IMG_BASE}/2025/04/11-study.webp`}
+                src={OLLUR_MEDIA.workLounge}
                 alt="24/7 work lounge desks"
                 className="w-full h-full object-cover"
               />
@@ -338,7 +341,7 @@ export function AboutPage({ onDiscoverLocations, onOpenBooking }: AboutPageProps
       {/* Bottom Hero Banner — exact Basecamp "Join our global community." */}
       <section className="relative min-h-[340px] sm:min-h-[420px] flex items-center justify-center text-center text-white overflow-hidden mt-8">
         <ResilientImage
-          src={`${IMG_BASE}/2025/04/04.webp`}
+          src={OLLUR_MEDIA.campusExterior}
           alt="Join the Ollur global community"
           className="absolute inset-0 w-full h-full object-cover"
         />

@@ -50,12 +50,27 @@ service cloud.firestore {
 
     function isValidPropertyCode(code) {
       return code is string && code in [
-        'KLA', 'KLA2', 'ZNZ', 'NBO', 'KGL', 'DAR',
-        'LOS', 'ACC', 'ABJ', 'DKR',
-        'BKO', 'OUA',
-        'FIH',
-        'CPT', 'LUN',
-        'CAI', 'DXB', 'LON',
+        // East Africa
+        'KLA', 'KLA2', 'ZNZ', 'NBO', 'MBA', 'KGL', 'DAR',
+        // West & Central Africa
+        'LOS', 'ABV', 'ACC', 'ABJ', 'DKR', 'FIH',
+        // Southern Africa & Sahel
+        'CPT', 'JNB', 'LUN', 'BKO', 'OUA',
+        // North Africa & Middle East
+        'CAI', 'CMN', 'DXB', 'AMM',
+        // Hanseatic & Northern Europe
+        'HAM', 'TLL', 'RTM', 'LON',
+        // Mediterranean & Atlantic
+        'LIS', 'OPO', 'BCN',
+        // South Asia
+        'BLR', 'BOM', 'CMB',
+        // Southeast Asia
+        'SIN', 'CGK', 'SGN', 'BKK',
+        // East Asia
+        'TYO', 'SEL', 'TPE',
+        // Americas
+        'AUS', 'NYC', 'MDE', 'GRU',
+        // Legacy compatibility
         'CPH2', 'CPH3', 'AAR', 'MAL',
         'WWEN', 'WWOL', 'LDZ1', 'LDZ2', 'KAT', 'KRK', 'WRO',
         'PROT', 'LEI', 'DTM', 'PC', 'WRO-H'
@@ -64,10 +79,20 @@ service cloud.firestore {
 
     function isValidCountry(c) {
       return c is string && c in [
-        'East Africa', 'Gulf of Guinea', 'Sahel', 'Central Africa', 'Southern Arc', 'North Africa & Gateways',
+        // 10 Global Regions
+        'East Africa', 'West & Central Africa', 'Southern Africa & Sahel',
+        'North Africa & Middle East', 'Hanseatic & Northern Europe',
+        'Mediterranean & Atlantic', 'South Asia', 'Southeast Asia',
+        'East Asia', 'Americas',
+        // Legacy corridor labels
+        'Gulf of Guinea', 'Sahel', 'Central Africa', 'Southern Arc', 'North Africa & Gateways',
+        // Countries
         'Uganda', 'Kenya', 'Rwanda', 'Tanzania', 'Nigeria', 'Ghana', 'Ivory Coast', 'Senegal',
-        'Mali', 'Burkina Faso', 'DR Congo', 'South Africa', 'Zambia', 'Egypt', 'UAE', 'United Kingdom',
-        'Denmark', 'Germany', 'Poland', 'Sweden'
+        'Mali', 'Burkina Faso', 'DR Congo', 'South Africa', 'Zambia', 'Egypt', 'Morocco', 'UAE', 'Jordan',
+        'Germany', 'Estonia', 'Netherlands', 'United Kingdom', 'Portugal', 'Spain',
+        'India', 'Sri Lanka', 'Singapore', 'Indonesia', 'Vietnam', 'Thailand',
+        'Japan', 'South Korea', 'Taiwan', 'United States', 'Colombia', 'Brazil',
+        'Denmark', 'Poland', 'Sweden'
       ];
     }
 
@@ -88,7 +113,11 @@ service cloud.firestore {
         && isValidEmail(data.email)
         && isValidOptionalString(data, 'photoURL', 500)
         && data.preferredCountry is string && data.preferredCountry in [
-          'All', 'East Africa', 'Gulf of Guinea', 'Sahel', 'Central Africa', 'Southern Arc', 'North Africa & Gateways',
+          'All', 'East Africa', 'West & Central Africa', 'Southern Africa & Sahel',
+          'North Africa & Middle East', 'Hanseatic & Northern Europe',
+          'Mediterranean & Atlantic', 'South Asia', 'Southeast Asia',
+          'East Asia', 'Americas',
+          'Gulf of Guinea', 'Sahel', 'Central Africa', 'Southern Arc', 'North Africa & Gateways',
           'Denmark', 'Germany', 'Poland', 'Sweden'
         ]
         && data.createdAt is timestamp
@@ -123,7 +152,10 @@ service cloud.firestore {
         && isValidOptionalString(data, 'promoCode', 32)
         && data.discountAmount is number && data.discountAmount >= 0 && data.discountAmount <= 100000
         && data.totalPrice is number && data.totalPrice >= 0 && data.totalPrice <= 500000
-        && data.currency is string && data.currency in ['USD', 'UGX', 'KES', 'RWF', 'TZS', 'NGN', 'GHS', 'XOF', 'ZAR', 'EGP', 'AED', 'GBP', 'EUR', 'PLN', 'DKK', 'SEK']
+        && data.currency is string && data.currency in [
+          'USD', 'UGX', 'KES', 'RWF', 'TZS', 'NGN', 'GHS', 'XOF', 'ZAR', 'EGP', 'AED', 'GBP', 'EUR',
+          'INR', 'SGD', 'IDR', 'JPY', 'KRW', 'BRL', 'COP', 'PLN', 'DKK', 'SEK'
+        ]
         && data.guestName is string && data.guestName.size() >= 2 && data.guestName.size() <= 120
         && isValidEmail(data.guestEmail)
         && isValidOptionalString(data, 'guestPhone', 40)

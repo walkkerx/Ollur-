@@ -1,11 +1,15 @@
 import { ArrowUpRight } from 'lucide-react';
 import { CORRIDOR_META, STUDENT_PROPERTIES } from '../data/properties';
+import { useLocale } from '../contexts/LocaleContext';
 import type { Property } from '../types';
 import { Reveal } from './Reveal';
 
 interface FooterProps {
   onSelectProperty: (property: Property) => void;
   onNavigateAbout: () => void;
+  onNavigateListProperty: () => void;
+  onNavigateCommunities: () => void;
+  onNavigateBecomeMember: () => void;
   onNavigateHome: (scrollTarget?: string) => void;
   onOpenBooking: () => void;
   onOpenContact: () => void;
@@ -16,12 +20,16 @@ interface FooterProps {
 export function Footer({
   onSelectProperty,
   onNavigateAbout,
+  onNavigateListProperty,
+  onNavigateCommunities,
+  onNavigateBecomeMember,
   onNavigateHome,
   onOpenBooking,
   onOpenContact,
   onOpenPortal,
   onOpenPolicy,
 }: FooterProps) {
+  const { t } = useLocale();
   const linkClass =
     'inline-block hover:text-[#111111] hover:translate-x-1 transition-all duration-200 cursor-pointer text-left';
 
@@ -39,7 +47,7 @@ export function Footer({
           <div className="lg:col-span-5">
             <Reveal delayMs={60} y={24}>
               <h2 className="font-display text-4xl sm:text-[3.5rem] font-bold text-white leading-[1.06] tracking-tight max-w-sm">
-                Start your journey today.
+                {t('footer_cta')}
               </h2>
               <button
                 type="button"
@@ -61,11 +69,19 @@ export function Footer({
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-6">
                 <div className="space-y-2 text-white/95 font-medium">
                   <button type="button" onClick={onOpenPortal} className={linkClass}>
-                    My Ollur
+                    {t('nav_portal')}
+                  </button>
+                  <br />
+                  <button type="button" onClick={onNavigateCommunities} className={linkClass}>
+                    {t('nav_find_community')}
+                  </button>
+                  <br />
+                  <button type="button" onClick={onNavigateBecomeMember} className={linkClass}>
+                    {t('nav_become_member')}
                   </button>
                   <br />
                   <button type="button" onClick={onOpenBooking} className={linkClass}>
-                    Book Now
+                    {t('nav_book_now')}
                   </button>
                 </div>
                 <div className="space-y-2 text-white/95 font-medium">
@@ -74,27 +90,35 @@ export function Footer({
                   </button>
                   <br />
                   <button type="button" onClick={() => onNavigateHome('faqs')} className={linkClass}>
-                    Help &amp; FAQs
+                    {t('nav_faqs')}
                   </button>
                   <br />
                   <button type="button" onClick={onOpenContact} className={linkClass}>
-                    Contact
+                    {t('nav_contact')}
                   </button>
                 </div>
                 <div className="space-y-2 text-white/95 font-medium">
                   <button type="button" onClick={onNavigateAbout} className={linkClass}>
-                    About Us
+                    {t('nav_about')}
+                  </button>
+                  <br />
+                  <button type="button" onClick={() => onNavigateHome('ownership-path')} className={linkClass}>
+                    Path to Ownership
                   </button>
                   <br />
                   <button type="button" onClick={() => onNavigateHome('passport-card')} className={linkClass}>
-                    Passport Card
+                    {t('portal_passport')}
+                  </button>
+                  <br />
+                  <button type="button" onClick={onNavigateListProperty} className={linkClass}>
+                    {t('nav_list_property')}
                   </button>
                 </div>
               </div>
             </Reveal>
 
             <Reveal delayMs={220} y={20}>
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-6 gap-y-6">
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-x-5 gap-y-7">
                 {CORRIDOR_META.map((corridor) => {
                   const hubs = STUDENT_PROPERTIES.filter((p) => p.country === corridor.id);
                   return (

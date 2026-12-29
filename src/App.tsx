@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { onAuthStateChanged, type User } from 'firebase/auth';
 import { auth, ensureUserProfile, testConnection } from './firebase';
 import { ErrorBoundary } from './components/ErrorBoundary';
+import { LocaleProvider } from './contexts/LocaleContext';
 import { Navbar } from './components/Navbar';
 import { HeroSection, type SearchBookingParams } from './components/HeroSection';
 import { LocationsSection } from './components/LocationsSection';
@@ -10,6 +11,11 @@ import { StatsSection } from './components/StatsSection';
 import { StudentLifeSection } from './components/StudentLifeSection';
 import { ReviewsSection } from './components/ReviewsSection';
 import { LiveBestLifeSection } from './components/LiveBestLifeSection';
+import { LiveWorkOwnSection } from './components/LiveWorkOwnSection';
+import { OwnershipPathSection } from './components/OwnershipPathSection';
+import { ListPropertyPage } from './components/ListPropertyPage';
+import { FindCommunityPage } from './components/FindCommunityPage';
+import { BecomeMemberPage } from './components/BecomeMemberPage';
 import { SocialSection } from './components/SocialSection';
 import { StayTypesSection } from './components/StayTypesSection';
 import { FaqSection } from './components/FaqSection';
@@ -25,7 +31,14 @@ import { getPropertyContact } from './data/locationDetails';
 import { ALL_PROPERTIES } from './data/properties';
 import type { Property, PropertyCode, RoomOption, StayType } from './types';
 
-type ActivePage = 'home' | 'about' | 'location' | 'booking';
+type ActivePage =
+  | 'home'
+  | 'about'
+  | 'location'
+  | 'booking'
+  | 'list-property'
+  | 'communities'
+  | 'become-member';
 
 function buildBookingHash(init: BookingModalInit | null): string {
   if (!init) return '#booking/results';
@@ -82,6 +95,9 @@ function parseHashRoute(): {
   }
   const h = window.location.hash;
   if (h === '#about') return { page: 'about', location: null, bookingInit: null };
+  if (h === '#list-property') return { page: 'list-property', location: null, bookingInit: null };
+  if (h === '#communities') return { page: 'communities', location: null, bookingInit: null };
+  if (h === '#become-member') return { page: 'become-member', location: null, bookingInit: null };
   if (h.startsWith('#location/')) {
     const code = h.slice('#location/'.length).toUpperCase();
     const match = ALL_PROPERTIES.find((p) => p.code.toUpperCase() === code) || null;
@@ -104,7 +120,7 @@ function OllurApp() {
   const [activeLocation, setActiveLocation] = useState<Property | null>(initialRoute.location);
   const [bookingInit, setBookingInit] = useState<BookingModalInit | null>(initialRoute.bookingInit);
   const [portalOpen, setPortalOpen] = useState(false);
-  const [portalTab, setPortalTab] = useState<PortalTab>('bookings');
+  const [portalTab, setPortalTab] = useState<PortalTab>('overview');
   const [contactOpen, setContactOpen] = useState(false);
   const [policyModal, setPolicyModal] = useState<'privacy' | 'terms' | 'cookies' | null>(null);
 
@@ -129,6 +145,15 @@ function OllurApp() {
       if (next.page === 'about') {
         setActivePage('about');
         setActiveLocation(null);
+      } else if (next.page === 'list-property') {
+        setActivePage('list-property');
+        setActiveLocation(null);
+      } else if (next.page === 'communities') {
+        setActivePage('communities');
+        setActiveLocation(null);
+      } else if (next.page === 'become-member') {
+        setActivePage('become-member');
+        setActiveLocation(null);
       } else if (next.page === 'location' && next.location) {
         setActivePage('location');
         setActiveLocation(next.location);
@@ -152,11 +177,29 @@ function OllurApp() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const navigateTo = (page: 'home' | 'about', scrollTarget?: string) => {
+  const navigateTo = (
+    page: 'home' | 'about' | 'list-property' | 'communities' | 'become-member',
+    scrollTarget?: string
+  ) => {
     setActivePage(page);
     setActiveLocation(null);
     if (page === 'about') {
       window.history.replaceState(null, '', '#about');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    if (page === 'list-property') {
+      window.history.replaceState(null, '', '#list-property');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    if (page === 'communities') {
+      window.history.replaceState(null, '', '#communities');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    if (page === 'become-member') {
+      window.history.replaceState(null, '', '#become-member');
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
@@ -256,7 +299,14 @@ function OllurApp() {
         <>
           <Navbar
             user={user}
-            activePage={activePage === 'about' ? 'about' : 'home'}
+            activePage={
+              activePage === 'about' ||
+              activePage === 'list-property' ||
+              activePage === 'communities' ||
+              activePage === 'become-member'
+                ? activePage
+                : 'home'
+            }
             contactInfo={
               activePage === 'location' && activeLocation
                 ? getPropertyContact(activeLocation)
@@ -265,7 +315,7 @@ function OllurApp() {
             onNavigate={navigateTo}
             onOpenBooking={() => openBooking(null)}
             onOpenPortal={() => {
-              setPortalTab('bookings');
+              setPortalTab('overview');
               setPortalOpen(true);
             }}
             onOpenContact={() => setContactOpen(true)}
@@ -277,6 +327,27 @@ function OllurApp() {
               <AboutPage
                 onDiscoverLocations={() => navigateTo('home', 'locations')}
                 onOpenBooking={() => openBooking(null)}
+              />
+            ) : activePage === 'list-property' ? (
+              <ListPropertyPage
+                user={user}
+                onBackHome={() => navigateTo('home')}
+              />
+            ) : activePage === 'communities' ? (
+              <FindCommunityPage
+                onSelectProperty={openLocationPage}
+                onQuickBook={handleQuickBook}
+                onBackHome={() => navigateTo('home')}
+              />
+            ) : activePage === 'become-member' ? (
+              <BecomeMemberPage
+                onBackHome={() => navigateTo('home')}
+                onOpenBooking={() => openBooking(null)}
+                onOpenPortal={() => {
+                  setPortalTab('overview');
+                  setPortalOpen(true);
+                }}
+                onFindCommunity={() => navigateTo('communities')}
               />
             ) : activePage === 'location' && activeLocation ? (
               <LocationDetailPage
@@ -300,6 +371,15 @@ function OllurApp() {
                 <StudentLifeSection onBookNow={() => openBooking(null)} />
                 <ReviewsSection user={user} />
                 <LiveBestLifeSection />
+                <LiveWorkOwnSection
+                  onBookNow={() => openBooking(null)}
+                  onOpenContact={() => setContactOpen(true)}
+                  onOpenListProperty={() => navigateTo('list-property')}
+                />
+                <OwnershipPathSection
+                  onBookNow={() => openBooking(null)}
+                  onClaimFounder={() => navigateTo('home', 'live-work-own')}
+                />
                 <SocialSection />
                 <StayTypesSection onSelectStayType={handleSelectStayType} />
                 <FaqSection onOpenContact={() => setContactOpen(true)} />
@@ -310,11 +390,14 @@ function OllurApp() {
           <Footer
             onSelectProperty={openLocationPage}
             onNavigateAbout={() => navigateTo('about')}
+            onNavigateListProperty={() => navigateTo('list-property')}
+            onNavigateCommunities={() => navigateTo('communities')}
+            onNavigateBecomeMember={() => navigateTo('become-member')}
             onNavigateHome={(scrollTarget) => navigateTo('home', scrollTarget)}
             onOpenBooking={() => openBooking(null)}
             onOpenContact={() => setContactOpen(true)}
             onOpenPortal={() => {
-              setPortalTab('bookings');
+              setPortalTab('overview');
               setPortalOpen(true);
             }}
             onOpenPolicy={setPolicyModal}
@@ -328,6 +411,10 @@ function OllurApp() {
         user={user}
         onClose={() => setPortalOpen(false)}
         onOpenBooking={() => openBooking(null)}
+        onOpenContact={() => {
+          setPortalOpen(false);
+          setContactOpen(true);
+        }}
       />
 
       <ContactModal
@@ -347,7 +434,9 @@ function OllurApp() {
 export default function App() {
   return (
     <ErrorBoundary>
-      <OllurApp />
+      <LocaleProvider>
+        <OllurApp />
+      </LocaleProvider>
     </ErrorBoundary>
   );
 }

@@ -1,3 +1,4 @@
+import { OLLUR_MEDIA } from '../data/ollurMedia';
 import { AMENITIES } from '../data/properties';
 import { ResilientImage } from './ResilientImage';
 import { Reveal } from './Reveal';
@@ -6,44 +7,42 @@ interface FeaturesSectionProps {
   onBookNow: () => void;
 }
 
-const IMG_BASE = 'https://www.basecampstudent.com/wp-content/uploads';
-
 const EXTRA_RESIDENT_FEATURES = [
   {
     id: 'passport',
     title: 'Ollur Passport Card',
     subtitle: 'One Visa/Mastercard that doubles as your NFC room key — no app needed',
-    imageUrl: `${IMG_BASE}/2025/04/02-bathroom.webp`,
+    imageUrl: OLLUR_MEDIA.passportNfc,
   },
   {
     id: 'credits',
     title: 'Stay Credits (5–10%)',
     subtitle: 'Earn credits on every stay and swipe — redeem for beds, meals and travel',
-    imageUrl: `${IMG_BASE}/2025/04/05-gym.webp`,
+    imageUrl: OLLUR_MEDIA.rooftopWellness,
   },
   {
     id: 'kitchen',
     title: 'Shared kitchen & canteen',
-    subtitle: 'Cook your own food or grab canteen bowls and coffee from $0.80',
-    imageUrl: `${IMG_BASE}/2025/04/03-kitchenette.webp`,
+    subtitle: 'Cook your own food or grab fresh bowls and coffee paid with one tap',
+    imageUrl: OLLUR_MEDIA.canteenKitchen,
   },
   {
     id: 'security',
     title: '24/7 security & house lead',
-    subtitle: 'A house lead lives on site with NFC access control and a night guard',
-    imageUrl: `${IMG_BASE}/2025/04/07-security.webp`,
+    subtitle: 'A house lead lives on site with NFC access control and round-the-clock care',
+    imageUrl: OLLUR_MEDIA.privateEnsuite,
   },
   {
     id: 'flexible',
     title: 'Pay weekly or monthly',
     subtitle: 'No 3–6 months upfront rent — one month deposit refunded on 30 days’ notice',
-    imageUrl: `${IMG_BASE}/2025/04/08-laundry.webp`,
+    imageUrl: OLLUR_MEDIA.heroLounge,
   },
   {
     id: 'events',
     title: 'Cohorts & demo days',
-    subtitle: 'Evening study groups, guest builders and quarterly Zanzibar sprints',
-    imageUrl: `${IMG_BASE}/2025/04/12-community-spaces.webp`,
+    subtitle: 'Evening study groups, guest builders and global seasonal sprint retreats',
+    imageUrl: OLLUR_MEDIA.heroDining,
   },
 ];
 

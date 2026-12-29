@@ -58,10 +58,10 @@ export function StatsSection() {
               </span>
               <div>
                 <p className="font-display text-4xl sm:text-5xl font-bold text-[#111111] tabular-nums">
-                  212
+                  43
                 </p>
                 <p className="text-xs text-[#57534E] mt-2 leading-relaxed">
-                  hubs planned across 6 corridors and 39+ countries — one card everywhere
+                  anchor outposts across 10 global regions and 30+ countries — one card everywhere
                 </p>
               </div>
             </div>
@@ -100,7 +100,7 @@ export function StatsSection() {
             <div className="h-full bg-[#F6F5F1] rounded-xl p-7 flex flex-col justify-between min-h-[230px]">
               <div>
                 <p className="font-display text-4xl sm:text-5xl font-bold text-[#111111] tabular-nums">
-                  $0.80
+                  $2.50
                 </p>
                 <p className="text-xs text-[#57534E] mt-2 leading-relaxed">
                   a day for a Micro-Pass — desk, solar backup power and Starlink/fibre

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ArrowRight, Calendar, MapPin, Search, Tag, Users } from 'lucide-react';
 import { CORRIDOR_META, HERO_SLIDES, STUDENT_PROPERTIES } from '../data/properties';
+import { useLocale } from '../contexts/LocaleContext';
 import type { PropertyCode, StayType } from '../types';
 import { ResilientImage } from './ResilientImage';
 
@@ -20,6 +21,7 @@ interface HeroSectionProps {
 const ROTATING_WORDS = ['builders', 'students', 'thinkers', 'founders'];
 
 export function HeroSection({ onSearchBooking }: HeroSectionProps) {
+  const { formatFromUsd, t } = useLocale();
   const [slideIdx, setSlideIdx] = useState(0);
   const [wordIdx, setWordIdx] = useState(0);
   const [propertyCode, setPropertyCode] = useState<PropertyCode>('KLA');
@@ -90,15 +92,15 @@ export function HeroSection({ onSearchBooking }: HeroSectionProps) {
             <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/40 to-black/15" />
 
             {/* Left Headline Block */}
-            <div className="relative z-10 px-6 sm:px-10 lg:px-14 py-16 sm:py-20 max-w-3xl">
-              <h1 className="font-display text-[38px] sm:text-[54px] lg:text-[66px] font-bold tracking-[-0.03em] leading-[1.06] text-white">
-                Living spaces for{' '}
-                <span className="inline-block bg-[#bb1e07] text-white px-3 py-0.5 leading-[1.06]">
+            <div className="relative z-10 px-5 sm:px-10 lg:px-14 py-14 sm:py-20 max-w-3xl">
+              <h1 className="font-display text-[32px] sm:text-[54px] lg:text-[66px] font-bold tracking-[-0.03em] leading-[1.08] text-white">
+                {t('hero_prefix')}{' '}
+                <span className="inline-block bg-[#bb1e07] text-white px-2.5 sm:px-3 py-0.5 leading-[1.06]">
                   {ROTATING_WORDS[wordIdx]}
                 </span>
               </h1>
-              <p className="mt-4 text-base sm:text-lg text-white/95 font-medium max-w-xl">
-                Live. Work. Build. One campus — bed, desk, meals, solar power &amp; one card, from $0.80 a day.
+              <p className="mt-4 text-sm sm:text-lg text-white/95 font-medium max-w-xl">
+                {t('hero_sub')} {formatFromUsd(2.5)}/{t('loc_day')}.
               </p>
 
               <button
@@ -106,7 +108,7 @@ export function HeroSection({ onSearchBooking }: HeroSectionProps) {
                 onClick={scrollToLocations}
                 className="mt-7 inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#bb1e07] hover:bg-[#941705] text-white text-[11px] font-bold uppercase tracking-[0.08em] transition-colors cursor-pointer"
               >
-                Explore Locations
+                {t('hero_cta')}
                 <MapPin className="w-3.5 h-3.5" />
               </button>
             </div>
@@ -133,7 +135,7 @@ export function HeroSection({ onSearchBooking }: HeroSectionProps) {
                   htmlFor="hero-location"
                   className="block text-[9px] font-bold uppercase tracking-[0.12em] text-[#57534E] mb-0.5 pl-6"
                 >
-                  Location
+                  {t('hero_location')}
                 </label>
                 <div className="flex items-center gap-2">
                   <MapPin className="w-4 h-4 text-[#8A8580] shrink-0" />
@@ -161,7 +163,7 @@ export function HeroSection({ onSearchBooking }: HeroSectionProps) {
                   htmlFor="hero-start"
                   className="block text-[9px] font-bold uppercase tracking-[0.12em] text-[#57534E] mb-0.5 pl-6"
                 >
-                  Move-in Date*
+                  {t('hero_move_in')}
                 </label>
                 <div className="flex items-center gap-2">
                   <Calendar className="w-4 h-4 text-[#8A8580] shrink-0" />
@@ -180,7 +182,7 @@ export function HeroSection({ onSearchBooking }: HeroSectionProps) {
                   htmlFor="hero-guests"
                   className="block text-[9px] font-bold uppercase tracking-[0.12em] text-[#57534E] mb-0.5 pl-6"
                 >
-                  Residents
+                  {t('hero_residents')}
                 </label>
                 <div className="flex items-center gap-2">
                   <Users className="w-4 h-4 text-[#8A8580] shrink-0" />
@@ -204,7 +206,7 @@ export function HeroSection({ onSearchBooking }: HeroSectionProps) {
                   htmlFor="hero-promo"
                   className="block text-[9px] font-bold uppercase tracking-[0.12em] text-[#57534E] mb-0.5 pl-6"
                 >
-                  Promo code
+                  {t('hero_promo')}
                 </label>
                 <div className="flex items-center gap-2">
                   <Tag className="w-4 h-4 text-[#8A8580] shrink-0" />
@@ -213,7 +215,7 @@ export function HeroSection({ onSearchBooking }: HeroSectionProps) {
                     type="text"
                     value={promoCode}
                     onChange={(e) => setPromoCode(e.target.value)}
-                    placeholder="Promo code"
+                    placeholder={t('hero_promo')}
                     className="w-full bg-transparent text-sm font-medium text-[#111111] placeholder:text-[#8A8580] focus:outline-none"
                   />
                 </div>
@@ -225,7 +227,7 @@ export function HeroSection({ onSearchBooking }: HeroSectionProps) {
                 className="w-full lg:w-12 h-12 rounded-full bg-[#bb1e07] hover:bg-[#941705] text-white flex items-center justify-center gap-2 transition-colors shrink-0 cursor-pointer"
               >
                 <Search className="w-4 h-4" />
-                <span className="lg:hidden text-xs font-bold uppercase tracking-wider">Search</span>
+                <span className="lg:hidden text-xs font-bold uppercase tracking-wider">{t('hero_search')}</span>
               </button>
             </div>
           </form>

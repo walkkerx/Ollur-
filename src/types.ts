@@ -2,26 +2,65 @@ import type { Timestamp } from 'firebase/firestore';
 
 export type Corridor =
   | 'East Africa'
-  | 'Gulf of Guinea'
-  | 'Sahel'
-  | 'Central Africa'
-  | 'Southern Arc'
-  | 'North Africa & Gateways';
+  | 'West & Central Africa'
+  | 'Southern Africa & Sahel'
+  | 'North Africa & Middle East'
+  | 'Hanseatic & Northern Europe'
+  | 'Mediterranean & Atlantic'
+  | 'South Asia'
+  | 'Southeast Asia'
+  | 'East Asia'
+  | 'Americas';
 
 export type Country = Corridor;
 export type CountryFilter = 'All' | Corridor;
 export type StayType = 'student' | 'hotel' | 'short-stay';
-export type Currency = 'USD' | 'UGX' | 'KES' | 'RWF' | 'TZS' | 'NGN' | 'GHS' | 'XOF' | 'ZAR' | 'EGP' | 'AED' | 'GBP';
-export type LanguageCode = 'en' | 'fr' | 'sw' | 'ar' | 'pt';
+export type Currency =
+  | 'USD'
+  | 'UGX'
+  | 'KES'
+  | 'RWF'
+  | 'TZS'
+  | 'NGN'
+  | 'GHS'
+  | 'XOF'
+  | 'ZAR'
+  | 'EGP'
+  | 'AED'
+  | 'GBP'
+  | 'EUR'
+  | 'INR'
+  | 'SGD'
+  | 'IDR'
+  | 'JPY'
+  | 'KRW'
+  | 'BRL'
+  | 'COP';
+
+export type LanguageCode = 'en' | 'fr' | 'sw' | 'ar' | 'pt' | 'es' | 'de';
 export type OutpostTier = 'Tier 1: Outpost' | 'Tier 2: Campus' | 'Tier 3: Flagship';
 
 export type PropertyCode =
-  | 'KLA' | 'KLA2' | 'ZNZ' | 'NBO' | 'KGL' | 'DAR'
-  | 'LOS' | 'ACC' | 'ABJ' | 'DKR'
-  | 'BKO' | 'OUA'
-  | 'FIH'
-  | 'CPT' | 'LUN'
-  | 'CAI' | 'DXB' | 'LON';
+  // East Africa
+  | 'KLA' | 'KLA2' | 'NBO' | 'MBA' | 'KGL' | 'DAR' | 'ZNZ'
+  // West & Central Africa
+  | 'LOS' | 'ABV' | 'ACC' | 'ABJ' | 'DKR' | 'FIH'
+  // Southern Africa & Sahel
+  | 'CPT' | 'JNB' | 'LUN' | 'BKO' | 'OUA'
+  // North Africa & Middle East
+  | 'CAI' | 'CMN' | 'DXB' | 'AMM'
+  // Hanseatic & Northern Europe
+  | 'HAM' | 'TLL' | 'RTM' | 'LON'
+  // Mediterranean & Atlantic
+  | 'LIS' | 'OPO' | 'BCN'
+  // South Asia
+  | 'BLR' | 'BOM' | 'CMB'
+  // Southeast Asia
+  | 'SIN' | 'CGK' | 'SGN' | 'BKK'
+  // East Asia
+  | 'TYO' | 'SEL' | 'TPE'
+  // Americas
+  | 'AUS' | 'NYC' | 'MDE' | 'GRU';
 
 export interface RoomOption {
   id: string;

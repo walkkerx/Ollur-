@@ -1,5 +1,7 @@
 import { ArrowRight } from 'lucide-react';
+import { OLLUR_MEDIA } from '../data/ollurMedia';
 import { NETWORK_RATE_CARD } from '../data/properties';
+import { useLocale } from '../contexts/LocaleContext';
 import type { StayType } from '../types';
 import { ResilientImage } from './ResilientImage';
 import { Reveal } from './Reveal';
@@ -8,9 +10,16 @@ interface StayTypesSectionProps {
   onSelectStayType: (stayType: StayType) => void;
 }
 
-const IMG_BASE = 'https://www.basecampstudent.com/wp-content/uploads';
+function convertUsdRange(range: string, formatFromUsd: (n: number) => string): string {
+  const parts = range.replace(/\$/g, '').split('–').map((s) => Number(s.trim()));
+  if (parts.length === 2 && parts.every((n) => Number.isFinite(n))) {
+    return `${formatFromUsd(parts[0])}–${formatFromUsd(parts[1])}`;
+  }
+  return range;
+}
 
 export function StayTypesSection({ onSelectStayType }: StayTypesSectionProps) {
+  const { currency, formatFromUsd, t } = useLocale();
   return (
     <section id="stay-types" className="bg-white py-16 sm:py-24">
       <div className="max-w-[1720px] mx-auto px-5 sm:px-8 xl:px-12">
@@ -24,7 +33,7 @@ export function StayTypesSection({ onSelectStayType }: StayTypesSectionProps) {
           </div>
 
           <h2 className="font-display text-3xl sm:text-[2.65rem] font-bold tracking-[-0.03em] text-[#111111] mb-10">
-            Stays to suit you.
+            {t('stays_title')}
           </h2>
         </Reveal>
 
@@ -35,24 +44,27 @@ export function StayTypesSection({ onSelectStayType }: StayTypesSectionProps) {
             <div className="space-y-4">
               <div className="rounded-3xl overflow-hidden aspect-[4/3] bg-[#EFEEEA]">
                 <ResilientImage
-                  src={`${IMG_BASE}/2025/04/02.webp`}
+                  src={OLLUR_MEDIA.builderPod}
                   alt="Ollur Builder Pod"
                   className="w-full h-full object-cover hover:scale-[1.03] transition-transform duration-500"
                 />
               </div>
               <div className="space-y-2">
                 <h3 className="font-display text-2xl font-bold text-[#111111]">
-                  Builder Pod. <span className="text-[#bb1e07] font-semibold text-lg">from $40/mo</span>
+                  Builder Pod.{' '}
+                  <span className="text-[#bb1e07] font-semibold text-lg tabular-nums">
+                    from {formatFromUsd(40)}/{t('loc_mo')}
+                  </span>
                 </h3>
                 <p className="text-sm text-[#57534E] leading-relaxed max-w-md">
-                  Lockable pod with mattress, shelf, light and curtain — plus 24/7 work lounge desk, solar power, Starlink/fibre and canteen access. Weekly from $12.
+                  Lockable pod with mattress, shelf, light and curtain — plus 24/7 work lounge desk, backup power, Starlink/fibre and canteen access. Weekly from {formatFromUsd(12)}.
                 </p>
                 <button
                   type="button"
                   onClick={() => onSelectStayType('student')}
                   className="mt-2 inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#bb1e07] hover:bg-[#941705] text-white text-[11px] font-bold uppercase tracking-[0.08em] transition-colors cursor-pointer"
                 >
-                  Book now
+                  {t('stays_book')}
                   <ArrowRight className="w-3.5 h-3.5" />
                 </button>
               </div>
@@ -64,7 +76,7 @@ export function StayTypesSection({ onSelectStayType }: StayTypesSectionProps) {
             <div className="space-y-4">
               <div className="rounded-full overflow-hidden aspect-[3/4.3] bg-[#EFEEEA]">
                 <ResilientImage
-                  src={`${IMG_BASE}/2025/04/02-bathroom.webp`}
+                  src={OLLUR_MEDIA.privateEnsuite}
                   alt="Ollur Private En-suite"
                   className="w-full h-full object-cover hover:scale-[1.03] transition-transform duration-500"
                 />
@@ -74,14 +86,18 @@ export function StayTypesSection({ onSelectStayType }: StayTypesSectionProps) {
                   Private En-suite.
                 </h3>
                 <p className="text-sm text-[#57534E] leading-relaxed">
-                  Private room with bathroom, study desk &amp; wardrobe. From <strong className="text-[#111111]">$430/mo</strong> — all utilities included.
+                  Private room with bathroom, study desk &amp; wardrobe. From{' '}
+                  <strong className="text-[#111111] tabular-nums">
+                    {formatFromUsd(430)}/{t('loc_mo')}
+                  </strong>{' '}
+                  — all utilities included.
                 </p>
                 <button
                   type="button"
                   onClick={() => onSelectStayType('student')}
                   className="mt-2 inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#bb1e07] hover:bg-[#941705] text-white text-[11px] font-bold uppercase tracking-[0.08em] transition-colors cursor-pointer"
                 >
-                  Book now
+                  {t('stays_book')}
                   <ArrowRight className="w-3.5 h-3.5" />
                 </button>
               </div>
@@ -93,7 +109,7 @@ export function StayTypesSection({ onSelectStayType }: StayTypesSectionProps) {
             <div className="space-y-4">
               <div className="rounded-full overflow-hidden aspect-[3/4.3] bg-[#EFEEEA]">
                 <ResilientImage
-                  src={`${IMG_BASE}/2025/04/11-study.webp`}
+                  src={OLLUR_MEDIA.workLounge}
                   alt="Ollur Micro-Pass desk and Flex Night"
                   className="w-full h-full object-cover hover:scale-[1.03] transition-transform duration-500"
                 />
@@ -102,15 +118,23 @@ export function StayTypesSection({ onSelectStayType }: StayTypesSectionProps) {
                 <h3 className="font-display text-2xl font-bold text-[#111111]">
                   Micro-Pass &amp; Flex.
                 </h3>
-                <p className="text-sm text-[#57534E] leading-relaxed">
-                  Desk, solar power &amp; Wi-Fi from <strong className="text-[#111111]">$0.80/day</strong> ($3.20/wk · $10.80/mo), or Flex Night pods from <strong className="text-[#111111]">$2.20/nt</strong>.
+                <p className="text-sm text-[#57534E] leading-relaxed tabular-nums">
+                  Desk, solar power &amp; Wi-Fi from{' '}
+                  <strong className="text-[#111111]">
+                    {formatFromUsd(2.5)}/{t('loc_day')}
+                  </strong>{' '}
+                  ({formatFromUsd(12)}/wk · {formatFromUsd(35)}/{t('loc_mo')}), or Flex Night pods from{' '}
+                  <strong className="text-[#111111]">
+                    {formatFromUsd(6)}/{t('loc_nt')}
+                  </strong>
+                  .
                 </p>
                 <button
                   type="button"
                   onClick={() => onSelectStayType('short-stay')}
                   className="mt-2 inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#bb1e07] hover:bg-[#941705] text-white text-[11px] font-bold uppercase tracking-[0.08em] transition-colors cursor-pointer"
                 >
-                  Book now
+                  {t('stays_book')}
                   <ArrowRight className="w-3.5 h-3.5" />
                 </button>
               </div>
@@ -127,13 +151,16 @@ export function StayTypesSection({ onSelectStayType }: StayTypesSectionProps) {
                   Standard Rates
                 </p>
                 <h3 className="font-display text-2xl sm:text-3xl font-bold text-[#111111] mt-1">
-                  Simple prices across every city
+                  {t('stays_rate_heading')}
                 </h3>
               </div>
               <p className="text-xs text-[#57534E]">
-                All rates in USD. Local-currency equivalents charged at check-in.
+                Showing approximate rates in <strong className="text-[#111111]">{currency}</strong>. Local-currency equivalents settled at check-in.
               </p>
             </div>
+            <p className="md:hidden text-[11px] font-semibold text-[#57534E] mb-2">
+              Swipe table sideways to view all tiers →
+            </p>
             <div className="overflow-x-auto rounded-xl border border-[#D9D6D2]">
               <table className="w-full min-w-[600px] text-left text-sm">
                 <thead className="bg-[#F6F5F1] text-[11px] font-bold uppercase tracking-[0.1em] text-[#57534E]">
@@ -151,9 +178,15 @@ export function StayTypesSection({ onSelectStayType }: StayTypesSectionProps) {
                         {row.plan}{' '}
                         <span className="font-normal text-xs text-[#57534E]">{row.unit}</span>
                       </td>
-                      <td className="py-3.5 px-5 tabular-nums text-[#201F1F]">{row.emerging}</td>
-                      <td className="py-3.5 px-5 tabular-nums text-[#201F1F]">{row.commercial}</td>
-                      <td className="py-3.5 px-5 tabular-nums text-[#201F1F]">{row.coastal}</td>
+                      <td className="py-3.5 px-5 tabular-nums text-[#201F1F]">
+                        {convertUsdRange(row.emerging, formatFromUsd)}
+                      </td>
+                      <td className="py-3.5 px-5 tabular-nums text-[#201F1F]">
+                        {convertUsdRange(row.commercial, formatFromUsd)}
+                      </td>
+                      <td className="py-3.5 px-5 tabular-nums text-[#201F1F]">
+                        {convertUsdRange(row.coastal, formatFromUsd)}
+                      </td>
                     </tr>
                   ))}
                 </tbody>

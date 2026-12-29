@@ -1,27 +1,26 @@
 import { CreditCard, KeyRound, Zap } from 'lucide-react';
+import { OLLUR_MEDIA } from '../data/ollurMedia';
 import { ResilientImage } from './ResilientImage';
 import { Reveal } from './Reveal';
-
-const IMG_BASE = 'https://www.basecampstudent.com/wp-content/uploads';
 
 const PASSPORT_CARDS = [
   {
     icon: CreditCard,
     title: 'Pay anywhere with one balance',
-    copy: 'Load with MoMo, M-Pesa, bank transfer or Apple Pay. Spend anywhere Visa or Mastercard is accepted.',
-    imageUrl: `${IMG_BASE}/2025/04/01-wifi.webp`,
+    copy: 'Load with MoMo, M-Pesa, UPI, Pix, bank transfer or Apple Pay. Spend anywhere Visa or Mastercard is accepted.',
+    imageUrl: OLLUR_MEDIA.canteenKitchen,
   },
   {
     icon: KeyRound,
     title: 'Unlock doors — even offline',
     copy: 'Tap the same card on gates, pods and the work lounge. Works even when your phone battery dies.',
-    imageUrl: `${IMG_BASE}/2025/04/07-security.webp`,
+    imageUrl: OLLUR_MEDIA.passportNfc,
   },
   {
     icon: Zap,
     title: 'Earn 5% → 8% → 10% Stay Credits',
-    copy: 'Every stay and swipe returns credits off your next month, meals, micro-passes, or Route travel.',
-    imageUrl: `${IMG_BASE}/2025/04/10-social-areas.webp`,
+    copy: 'Every stay and swipe returns credits off your next month, meals, micro-passes, or global travel.',
+    imageUrl: OLLUR_MEDIA.heroCourtyard,
   },
 ];
 

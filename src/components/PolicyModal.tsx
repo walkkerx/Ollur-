@@ -9,7 +9,7 @@ const CONTENT = {
   privacy: {
     title: 'Privacy Policy',
     body: [
-      'Ollur Network collects only the account, booking, and tour inquiry information required to operate memberships, issue your Ollur Passport Card, and support your stay across our 6 corridors.',
+      'Ollur Network collects only the account, booking, and tour inquiry information required to operate memberships, issue your Ollur Passport Card, and support your stay across our 10 global regions.',
       'Your reservations, waiting list requests, and contact messages are stored privately under your authenticated account. Public builder reviews display only your first/display name, hub location, stay period, rating, and review text.',
       'You may withdraw waiting list entries, delete your reviews, or request data export or deletion anytime by emailing hello@ollur.network.',
     ],
@@ -17,7 +17,7 @@ const CONTENT = {
   terms: {
     title: 'Terms & House Rules',
     body: [
-      'Standard USD rate card applies across all corridors, with local-currency equivalents settled at checkout via MoMo, M-Pesa, bank transfer, or Visa/Mastercard. Pods and Micro-passes can be paid weekly or monthly with no 3–6 month upfront rent.',
+      'Standard USD rate card applies across all regions, with local-currency equivalents settled at checkout via MoMo, M-Pesa, UPI, Pix, bank transfer, or Visa/Mastercard. Pods and Micro-passes can be paid weekly or monthly with no 3–6 month upfront rent.',
       'Security deposit equals one month’s pod fee and is refunded when you provide 30 days’ written notice to your house lead. Quiet hours run in pod wings from 10pm to 6am; guests leave the shared lounge by 10pm.',
       'Stay Credits (5% Months 1–3, 8% Months 4–11, 10% Month 12+) are a closed-loop loyalty ledger redeemable for beds, canteen meals, micro-passes, and Route travel. They are not a security, not a crypto token, and cannot be traded externally.',
     ],

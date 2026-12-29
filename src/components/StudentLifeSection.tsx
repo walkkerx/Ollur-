@@ -7,7 +7,7 @@ interface StudentLifeSectionProps {
 }
 
 const DAY_TIMELINE = [
-  { time: '06:30', title: 'Coffee and a shower', note: 'Solar-heated water, canteen coffee from $0.80.' },
+  { time: '06:30', title: 'Coffee and a shower', note: 'Solar-heated water, canteen coffee from $1.00.' },
   { time: '08:00', title: 'The work lounge fills', note: 'Desks, solar power and fibre — study, build, apply.' },
   { time: '13:00', title: 'Lunch with the house', note: 'Bowls, rice and local plates, paid with one tap.' },
   { time: '18:00', title: 'Cohort session', note: 'Accelerator demo day, a guest builder or a study group.' },

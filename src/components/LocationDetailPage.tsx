@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { User } from 'firebase/auth';
 import {
   Armchair,
@@ -14,13 +14,16 @@ import {
   Check,
   ChevronLeft,
   ChevronRight,
+  Clock,
   Coffee,
+  Compass,
   Copy,
   Dumbbell,
   ExternalLink,
   Film,
   GraduationCap,
   Home,
+  Landmark,
   Mail,
   MapPin,
   Maximize2,
@@ -108,13 +111,28 @@ function getRoomAmenityIcon(label: string) {
 const SUB_NAV = [
   { id: 'loc-rooms', label: 'Rooms' },
   { id: 'loc-location', label: 'Location' },
+  { id: 'loc-culture', label: 'Culture & Ideals' },
+  { id: 'loc-history', label: 'History & Activities' },
+  { id: 'loc-programming', label: 'Programming' },
   { id: 'loc-features', label: 'Features' },
   { id: 'loc-reviews', label: 'Reviews' },
   { id: 'loc-team', label: 'The Team' },
   { id: 'loc-area', label: 'The Area' },
 ] as const;
 
-const COUNTRY_FILTERS: CountryFilter[] = ['All', 'East Africa', 'Gulf of Guinea', 'Sahel', 'Central Africa', 'Southern Arc', 'North Africa & Gateways'];
+const COUNTRY_FILTERS: CountryFilter[] = [
+  'All',
+  'East Africa',
+  'West & Central Africa',
+  'Southern Africa & Sahel',
+  'North Africa & Middle East',
+  'Hanseatic & Northern Europe',
+  'Mediterranean & Atlantic',
+  'South Asia',
+  'Southeast Asia',
+  'East Asia',
+  'Americas',
+];
 
 export function LocationDetailPage({
   property,
@@ -179,6 +197,29 @@ export function LocationDetailPage({
   };
 
   const [roomPhotoOffset, setRoomPhotoOffset] = useState(0);
+
+  useEffect(() => {
+    const ids = SUB_NAV.map((item) => item.id);
+    const elements = ids
+      .map((id) => document.getElementById(id))
+      .filter((el): el is HTMLElement => Boolean(el));
+    if (elements.length === 0) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+        if (visible[0]?.target?.id) {
+          setActiveAnchor(visible[0].target.id);
+        }
+      },
+      { rootMargin: '-120px 0px -55% 0px', threshold: 0.01 }
+    );
+
+    elements.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, [property.code]);
 
   return (
     <div className="bg-white text-[#111111] overflow-x-clip">
@@ -353,41 +394,97 @@ export function LocationDetailPage({
         </div>
       </section>
 
-      {/* Sub-Navigation Anchor Strip */}
+      {/* Non-sticky mobile/tablet anchor chips (never hovers over content) */}
       <nav
         aria-label="Property sections"
-        className="border-b border-black/10 bg-white/98 backdrop-blur-sm sticky top-[72px] lg:top-[136px] z-30"
+        className="lg:hidden border-y border-black/10 bg-[#F6F5F1] px-5 sm:px-8 py-3 overflow-x-auto no-scrollbar"
       >
-        <div className="max-w-[1720px] mx-auto px-5 sm:px-8 lg:px-10 overflow-x-auto no-scrollbar">
-          <div className="flex items-center justify-between gap-8 h-16 sm:h-[72px] min-w-max">
-            <span className="hidden md:inline-block text-[13px] font-bold uppercase tracking-[0.06em] text-[#111111] shrink-0">
-              Navigate to:
-            </span>
-            <div className="flex items-center gap-7 sm:gap-10 h-full">
-              {SUB_NAV.map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => scrollToSection(item.id)}
-                  className={`h-full text-[14px] sm:text-[16px] font-semibold border-b-[2.5px] transition-colors whitespace-nowrap cursor-pointer ${
-                    activeAnchor === item.id
-                      ? 'border-[#111111] text-[#111111]'
-                      : 'border-transparent text-[#201F1F] hover:text-[#bb1e07]'
-                  }`}
-                >
-                  {item.label}
-                </button>
-              ))}
-            </div>
-          </div>
+        <div className="flex items-center gap-2 min-w-max">
+          <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#57534E] mr-1 shrink-0">
+            Jump to:
+          </span>
+          {SUB_NAV.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => scrollToSection(item.id)}
+              className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-colors whitespace-nowrap cursor-pointer ${
+                activeAnchor === item.id
+                  ? 'bg-[#111111] border-[#111111] text-white'
+                  : 'bg-white border-[#D9D6D2] text-[#201F1F] hover:border-[#111111]'
+              }`}
+            >
+              {item.label}
+            </button>
+          ))}
         </div>
       </nav>
 
+      {/* Main Content Layout: Dedicated Left Side Rail + Unobstructed Right Content Column */}
+      <div className="max-w-[1720px] mx-auto px-5 sm:px-8 lg:px-10 pt-8 sm:pt-12 pb-16 flex items-start gap-8 xl:gap-12">
+        {/* Desktop Sticky Left Side Navigation Rail — occupies its own column, zero overlap */}
+        <aside
+          aria-label="Property sections navigation"
+          className="hidden lg:block w-[196px] xl:w-[216px] shrink-0 sticky top-[112px]"
+        >
+          <div className="rounded-2xl border border-[#EFEEEA] bg-[#F6F5F1] p-4">
+            <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#57534E] px-2.5 pb-2.5 border-b border-[#111111]/10">
+              Navigate to
+            </p>
+            <nav className="mt-2.5 space-y-1">
+              {SUB_NAV.map((item) => {
+                const isActive = activeAnchor === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => scrollToSection(item.id)}
+                    className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-left text-[13px] transition-all cursor-pointer ${
+                      isActive
+                        ? 'bg-[#111111] text-white font-semibold shadow-xs'
+                        : 'text-[#3F3C39] hover:bg-white hover:text-[#111111] font-medium'
+                    }`}
+                  >
+                    <span
+                      className={`w-1.5 h-1.5 rounded-full shrink-0 transition-colors ${
+                        isActive ? 'bg-[#B7FFBF]' : 'bg-[#111111]/25'
+                      }`}
+                      aria-hidden="true"
+                    />
+                    <span className="truncate">{item.label}</span>
+                  </button>
+                );
+              })}
+            </nav>
+
+            <div className="mt-4 pt-3 border-t border-[#111111]/10 space-y-2">
+              <button
+                type="button"
+                onClick={() => onBookRoom(property, matchedPropertyRoom, !activeRoom.available)}
+                className="w-full py-2.5 px-3 rounded-full bg-[#bb1e07] hover:bg-[#941705] text-white text-[11px] font-bold uppercase tracking-[0.06em] transition-colors cursor-pointer"
+              >
+                {activeRoom.available ? 'Book now' : 'Join waitlist'}
+              </button>
+              <a
+                href={detail.mapLinkUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="w-full py-2 px-3 rounded-full bg-white border border-[#D9D6D2] hover:border-[#111111] text-[#111111] text-[11px] font-semibold inline-flex items-center justify-center gap-1.5 transition-colors"
+              >
+                <Compass className="w-3.5 h-3.5 text-[#0aa3a9]" />
+                Open map
+              </a>
+            </div>
+          </div>
+        </aside>
+
+        {/* Unobstructed Content Column */}
+        <div className="flex-1 min-w-0 space-y-16 sm:space-y-20">
       {/* 1. ROOMS Section — split 2-photo gallery, sand card & Booking. availability table */}
-      <section id="loc-rooms" className="max-w-[1720px] mx-auto px-5 sm:px-8 lg:px-10 pt-12 sm:pt-16 pb-20 sm:pb-28">
+      <section id="loc-rooms" className="scroll-mt-[112px] pt-2 pb-4">
         <Reveal>
           {/* Crisp Full-Width Top Eyebrow Rule */}
-          <div className="border-t border-[#111111]/60 pt-4 mb-10 sm:mb-14 flex flex-wrap items-center justify-between sm:justify-start gap-x-8 gap-y-1 sm:gap-x-40 lg:gap-x-[31%]">
+          <div className="border-t border-[#111111]/60 pt-4 mb-10 sm:mb-12 flex flex-wrap items-center justify-between gap-2">
             <p className="inline-flex items-center gap-2 text-[11px] sm:text-[12px] font-bold uppercase tracking-[0.12em] text-[#201F1F]">
               <span className="w-1.5 h-1.5 rounded-full bg-[#111111]" aria-hidden="true" />
               {property.isHotel
@@ -400,11 +497,11 @@ export function LocationDetailPage({
           </div>
         </Reveal>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
-          {/* Left Room Selector List (sticky on desktop alongside tall card + Booking table) */}
-          <div className="lg:col-span-4 lg:sticky lg:top-[228px]">
+        <div className="grid grid-cols-1 xl:grid-cols-12 gap-10 xl:gap-10 items-start">
+          {/* Left Room Selector List */}
+          <div className="xl:col-span-4 xl:sticky xl:top-[112px]">
             <Reveal delayMs={60}>
-              <h2 className="font-display text-4xl sm:text-[48px] font-semibold tracking-[-0.03em] leading-[1.06] text-[#111111] mb-8 sm:mb-10 max-w-sm">
+              <h2 className="font-display text-3xl sm:text-[42px] font-semibold tracking-[-0.03em] leading-[1.06] text-[#111111] mb-8 sm:mb-9 max-w-sm">
                 The perfect room to suit your needs
               </h2>
 
@@ -468,7 +565,7 @@ export function LocationDetailPage({
           </div>
 
           {/* Right Room Detail Card with split 2-photo gallery + specs + Booking. availability table */}
-          <div className="lg:col-span-8">
+          <div className="xl:col-span-8">
             <Reveal delayMs={120}>
               <div
                 key={activeRoom.id}
@@ -736,8 +833,8 @@ export function LocationDetailPage({
       </section>
 
       {/* 2. Find us (Mint Band) */}
-      <section id="loc-location" className="bg-[#B7FFBF] py-16 sm:py-20">
-        <div className="max-w-[1720px] mx-auto px-5 sm:px-8 lg:px-10">
+      <section id="loc-location" className="scroll-mt-[112px] bg-[#B7FFBF] rounded-3xl py-12 sm:py-16 px-6 sm:px-10">
+        <div>
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             <div className="lg:col-span-5 space-y-4">
               <h2 className="font-display text-3xl sm:text-[2rem] font-bold text-[#111111]">
@@ -800,7 +897,7 @@ export function LocationDetailPage({
       </section>
 
       {/* 3. Shared Spaces 3D Tour Preview */}
-      <section className="max-w-[1720px] mx-auto px-5 sm:px-8 lg:px-10 py-14 sm:py-20">
+      <section className="py-4">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
           <div className="lg:col-span-7">
             <div className="relative rounded-2xl overflow-hidden bg-[#201F1F] aspect-[16/9] group">
@@ -857,8 +954,257 @@ export function LocationDetailPage({
         </div>
       </section>
 
+      {/* 3a. House Culture, Manifesto & Ideals */}
+      <section id="loc-culture" className="scroll-mt-[112px] pt-10 border-t border-[#EFEEEA]">
+        <Reveal>
+          <div className="border-t border-[#111111]/35 pt-4 mb-8 flex flex-wrap items-center justify-between gap-2 text-[11px] font-bold uppercase tracking-[0.12em] text-[#201F1F]">
+            <span className="inline-flex items-center gap-2">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#111111]" aria-hidden="true" />
+              House Culture &amp; Ideals
+            </span>
+            <span>{detail.culture.houseArchetype}</span>
+          </div>
+
+          <div className="grid grid-cols-1 xl:grid-cols-12 gap-8 xl:gap-12 items-start">
+            {/* Editorial Manifesto Copy */}
+            <div className="xl:col-span-7 space-y-5">
+              <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#077b80]">
+                {detail.culture.inspiredBy}
+              </p>
+              <h2 className="font-display text-3xl sm:text-[2.4rem] font-bold tracking-[-0.03em] leading-[1.09] text-[#111111]">
+                {detail.culture.manifestoTitle}
+              </h2>
+              <div className="space-y-4 text-[15px] sm:text-base text-[#2D2A26] leading-[1.7] max-w-2xl">
+                {detail.culture.paragraphs.map((para, i) => (
+                  <p key={i}>{para}</p>
+                ))}
+              </div>
+
+              <div className="pt-2">
+                <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#57534E] mb-2.5">
+                  Who lives under this roof
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {detail.culture.whoLivesHere.map((role) => (
+                    <span
+                      key={role}
+                      className="px-3.5 py-1.5 rounded-full bg-[#E9FFED] border border-[#0aa3a9]/20 text-xs font-semibold text-[#111111]"
+                    >
+                      {role}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {/* 3 House Ideals Column */}
+            <div className="xl:col-span-5 space-y-3.5">
+              <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#57534E]">
+                What we stand for
+              </p>
+              {detail.culture.ideals.map((ideal, idx) => (
+                <div
+                  key={ideal.title}
+                  className="rounded-2xl bg-[#F6F5F1] border border-[#EFEEEA] p-5 flex items-start gap-4"
+                >
+                  <span className="font-display text-xs font-extrabold text-[#bb1e07] tabular-nums pt-0.5 shrink-0">
+                    0{idx + 1}
+                  </span>
+                  <div>
+                    <h3 className="font-display text-base font-bold text-[#111111]">
+                      {ideal.title}
+                    </h3>
+                    <p className="text-xs sm:text-[13px] text-[#57534E] leading-relaxed mt-1">
+                      {ideal.note}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </Reveal>
+      </section>
+
+      {/* 3b. History & Key Activities Section */}
+      <section id="loc-history" className="scroll-mt-[112px] rounded-3xl bg-[#F6F5F1] border border-[#EFEEEA] p-6 sm:p-10 lg:p-12">
+        <Reveal>
+          <div className="border-t border-[#111111]/35 pt-4 mb-8 flex flex-wrap items-center justify-between gap-2 text-[11px] font-bold uppercase tracking-[0.12em] text-[#201F1F]">
+            <span className="inline-flex items-center gap-2">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#111111]" aria-hidden="true" />
+              History &amp; Key Activities
+            </span>
+            <span>{detail.history.eraBadge}</span>
+          </div>
+
+          <div className="grid grid-cols-1 xl:grid-cols-12 gap-8 xl:gap-10 items-start">
+            <div className="xl:col-span-5 space-y-4">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#E9FFED] border border-[#0aa3a9]/20 text-[11px] font-semibold text-[#077b80]">
+                <Landmark className="w-3.5 h-3.5" />
+                {property.city} · {property.countryName}
+              </div>
+              <h2 className="font-display text-2xl sm:text-[2.1rem] font-bold tracking-[-0.025em] leading-[1.12] text-[#111111]">
+                {detail.history.headline}
+              </h2>
+              <p className="text-sm sm:text-[15px] text-[#3F3C39] leading-relaxed">
+                {detail.history.heritageParagraph}
+              </p>
+              <p className="text-sm text-[#57534E] leading-relaxed">
+                {detail.history.tradeConnection}
+              </p>
+
+              <div className="flex flex-wrap gap-2 pt-2">
+                {detail.history.ignitionTags.map((tag) => (
+                  <span
+                    key={tag}
+                    className="px-3 py-1 rounded-full bg-white border border-[#D9D6D2] text-[11px] font-semibold text-[#201F1F]"
+                  >
+                    {tag}
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            <div className="xl:col-span-7 space-y-5">
+              {/* 3 Heritage & Hub Snapshot Facts */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                {detail.history.keyStats.map((stat) => (
+                  <div
+                    key={stat.label}
+                    className="rounded-2xl bg-white border border-[#EFEEEA] p-4"
+                  >
+                    <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#57534E]">
+                      {stat.label}
+                    </p>
+                    <p className="font-display text-base font-bold text-[#111111] mt-1">
+                      {stat.value}
+                    </p>
+                  </div>
+                ))}
+              </div>
+
+              {/* 4 Key Weekly & Monthly Activities */}
+              <div>
+                <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#57534E] mb-3">
+                  Signature local &amp; house activities
+                </p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  {detail.history.activities.map((activity) => (
+                    <div
+                      key={activity.title}
+                      className="rounded-2xl bg-white border border-[#EFEEEA] p-5 flex flex-col gap-2 hover:border-[#0aa3a9]/40 transition-colors"
+                    >
+                      <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.1em] text-[#077b80]">
+                        <Clock className="w-3 h-3" />
+                        {activity.cadence}
+                      </span>
+                      <h3 className="font-display text-base font-bold text-[#111111]">
+                        {activity.title}
+                      </h3>
+                      <p className="text-xs sm:text-[13px] text-[#57534E] leading-relaxed">
+                        {activity.description}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        </Reveal>
+      </section>
+
+      {/* 3c. Experiences & Programming */}
+      <section id="loc-programming" className="scroll-mt-[112px] pt-10 border-t border-[#EFEEEA]">
+        <Reveal>
+          <div className="border-t border-[#111111]/35 pt-4 mb-8 flex flex-wrap items-center justify-between gap-2 text-[11px] font-bold uppercase tracking-[0.12em] text-[#201F1F]">
+            <span className="inline-flex items-center gap-2">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#111111]" aria-hidden="true" />
+              Experiences &amp; Programming
+            </span>
+            <span>Part of the global Ollur network</span>
+          </div>
+
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-8">
+            <div className="max-w-2xl">
+              <h2 className="font-display text-2xl sm:text-[2.2rem] font-bold tracking-[-0.025em] leading-[1.1] text-[#111111]">
+                Built around rhythm, cohorts, and real connection.
+              </h2>
+              <p className="mt-2.5 text-sm sm:text-[15px] text-[#57534E] leading-relaxed">
+                {detail.culture.programmingIntro}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={onOpenContact}
+              className="self-start lg:self-auto px-5 py-2.5 rounded-full border border-[#111111]/20 hover:border-[#111111] text-[#111111] text-xs font-bold inline-flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap"
+            >
+              Ask about next cohort
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {detail.culture.experiences.map((exp) => (
+              <div
+                key={exp.title}
+                className="rounded-2xl border border-[#EFEEEA] bg-white p-6 flex flex-col justify-between gap-3 hover:border-[#111111]/20 transition-colors"
+              >
+                <div className="space-y-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span
+                      className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-[0.12em] ${
+                        exp.tag === 'Ritual'
+                          ? 'bg-[#B7FFBF]/60 text-[#111111]'
+                          : exp.tag === 'Cohort'
+                          ? 'bg-[#0aa3a9]/15 text-[#077b80]'
+                          : exp.tag === 'Culture'
+                          ? 'bg-[#bb1e07]/10 text-[#941705]'
+                          : 'bg-[#F6F5F1] text-[#3F3C39]'
+                      }`}
+                    >
+                      {exp.tag}
+                    </span>
+                    <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#57534E]">
+                      <CalendarDays className="w-3 h-3 text-[#0aa3a9]" />
+                      {exp.schedule}
+                    </span>
+                  </div>
+                  <h3 className="font-display text-lg font-bold text-[#111111]">
+                    {exp.title}
+                  </h3>
+                  <p className="text-sm text-[#57534E] leading-relaxed">
+                    {exp.description}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Seasonal Signature Moments */}
+          <div className="mt-5 grid grid-cols-1 md:grid-cols-2 gap-4">
+            {detail.culture.seasonalMoments.map((moment) => (
+              <div
+                key={moment.title}
+                className="rounded-2xl bg-[#E9FFED] border border-[#0aa3a9]/15 px-6 py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+              >
+                <div>
+                  <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#077b80]">
+                    {moment.season}
+                  </p>
+                  <h4 className="font-display text-base font-bold text-[#111111] mt-0.5">
+                    {moment.title}
+                  </h4>
+                  <p className="text-xs sm:text-[13px] text-[#3F3C39] leading-relaxed mt-1">
+                    {moment.note}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </Reveal>
+      </section>
+
       {/* 4. FEATURES Grid */}
-      <section id="loc-features" className="max-w-[1720px] mx-auto px-5 sm:px-8 lg:px-10 py-14 sm:py-20 border-t border-[#EFEEEA]">
+      <section id="loc-features" className="scroll-mt-[112px] pt-10 border-t border-[#EFEEEA]">
         <h2 className="font-display text-2xl sm:text-[2rem] font-bold uppercase tracking-tight text-[#111111] mb-8">
           Features
         </h2>
@@ -908,7 +1254,7 @@ export function LocationDetailPage({
       </section>
 
       {/* 5. Impact Bento Grid */}
-      <section className="max-w-[1720px] mx-auto px-5 sm:px-8 lg:px-10 py-14 sm:py-20">
+      <section className="py-4">
         <h2 className="font-display text-3xl sm:text-[2.25rem] font-bold tracking-tight text-[#111111] mb-8">
           We’ve made a lasting impact on our residents
         </h2>
@@ -1008,13 +1354,13 @@ export function LocationDetailPage({
       </section>
 
       {/* 6. Live Google Reviews (Firestore) */}
-      <div id="loc-reviews">
+      <div id="loc-reviews" className="scroll-mt-[112px]">
         <ReviewsSection user={user} />
       </div>
 
       {/* 7. A day in my life (Teal Band) */}
-      <section className="bg-[#0aa3a9] text-[#111111] py-14 sm:py-20">
-        <div className="max-w-[1720px] mx-auto px-5 sm:px-8 lg:px-10">
+      <section className="bg-[#0aa3a9] text-[#111111] rounded-3xl py-12 sm:py-16 px-6 sm:px-10">
+        <div>
           <h2 className="font-display text-2xl sm:text-[2.1rem] font-bold tracking-tight text-[#111111] max-w-4xl mb-8">
             {detail.dayInLifeTitle}
           </h2>
@@ -1072,7 +1418,7 @@ export function LocationDetailPage({
       </section>
 
       {/* 8. FAQs Accordion */}
-      <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
+      <section className="max-w-4xl mx-auto py-4">
         <h2 className="font-display text-3xl sm:text-[2.25rem] font-bold tracking-tight text-[#111111] mb-8">
           FAQs
         </h2>
@@ -1119,7 +1465,7 @@ export function LocationDetailPage({
       </section>
 
       {/* 9. Meet the Managers */}
-      <section id="loc-team" className="max-w-[1720px] mx-auto px-5 sm:px-8 lg:px-10 py-14 sm:py-20 border-t border-[#EFEEEA]">
+      <section id="loc-team" className="scroll-mt-[112px] pt-10 border-t border-[#EFEEEA]">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
           <div className="lg:col-span-4 space-y-5">
             <h2 className="font-display text-3xl sm:text-[2.1rem] font-bold tracking-tight leading-[1.1] text-[#111111]">
@@ -1176,8 +1522,8 @@ export function LocationDetailPage({
       </section>
 
       {/* 10. How we have fun (Teal Band) */}
-      <section className="bg-[#0aa3a9] text-[#111111] py-16 sm:py-20">
-        <div className="max-w-[1720px] mx-auto px-5 sm:px-8 lg:px-10 grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+      <section className="bg-[#0aa3a9] text-[#111111] rounded-3xl py-12 sm:py-16 px-6 sm:px-10">
+        <div className="grid grid-cols-1 xl:grid-cols-12 gap-10 items-start">
           <div className="lg:col-span-4">
             <h2 className="font-display text-3xl sm:text-[2.1rem] font-bold tracking-tight leading-[1.1] text-[#111111]">
               {detail.funTitle}
@@ -1218,7 +1564,7 @@ export function LocationDetailPage({
       </section>
 
       {/* 11. Getting around */}
-      <section id="loc-area" className="max-w-[1720px] mx-auto px-5 sm:px-8 lg:px-10 py-16 sm:py-24">
+      <section id="loc-area" className="scroll-mt-[112px] py-4">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
           <div className="lg:col-span-4">
             <h2 className="font-display text-2xl sm:text-[2rem] font-bold tracking-tight leading-[1.15] text-[#111111]">
@@ -1256,9 +1602,9 @@ export function LocationDetailPage({
         </div>
       </section>
 
-      {/* 12. Our favourite things to do in Copenhagen (Dark Band) */}
-      <section className="bg-[#232221] text-white py-16 sm:py-24">
-        <div className="max-w-[1720px] mx-auto px-5 sm:px-8 lg:px-10 grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+      {/* 12. Inside Region Highlights (Dark Band) */}
+      <section className="bg-[#232221] text-white rounded-3xl py-12 sm:py-16 px-6 sm:px-10">
+        <div className="grid grid-cols-1 xl:grid-cols-12 gap-10 items-start">
           <div className="lg:col-span-4">
             <h2 className="font-display text-3xl sm:text-[2.1rem] font-bold tracking-tight leading-[1.1] text-white">
               {detail.favouriteThingsTitle}
@@ -1300,16 +1646,19 @@ export function LocationDetailPage({
         </div>
       </section>
 
-      {/* 13. Other 13 Locations (Mint Band) */}
+        </div>
+      </div>
+
+      {/* 13. Other Locations (Mint Band) */}
       <section className="bg-[#B7FFBF] py-14 sm:py-20">
         <div className="max-w-[1720px] mx-auto px-5 sm:px-8 lg:px-10">
           <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#111111]/75 mb-4">
-            More than 13 cities to stay
+            43 outposts across 10 global regions
           </p>
 
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-8">
             <h2 className="font-display text-3xl sm:text-[2.1rem] font-bold tracking-tight text-[#111111] max-w-md leading-[1.12]">
-              Not what you’re looking for? See our other 13 locations
+              Not what you’re looking for? Explore our other outposts
             </h2>
             <div className="flex flex-wrap items-center gap-2">
               {COUNTRY_FILTERS.map((c) => (

@@ -204,7 +204,7 @@ export function ContactModal({ open, user, onClose }: ContactModalProps) {
                   >
                     <option value="tours">Schedule a tour (10am / 4pm)</option>
                     <option value="student-booking">Builder Pod / En-suite</option>
-                    <option value="short-stay">Micro-Pass ($0.80/day)</option>
+                    <option value="short-stay">Micro-Pass ($2.50/day)</option>
                     <option value="hotel-stay">Flex Night / Sprint week</option>
                     <option value="general">University cohort / General</option>
                   </select>

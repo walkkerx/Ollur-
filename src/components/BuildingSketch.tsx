@@ -32,8 +32,8 @@ export function BuildingSketch({ code, name }: BuildingSketchProps) {
 }
 
 function FallbackArchitecturalSvg({ code, label }: { code: PropertyCode; label: string }) {
-  // Tailored minimal line-art elevations for Ollur outposts, campuses, and flagships
-  if (code === 'KLA2' || code === 'NBO' || code === 'LOS' || code === 'ABJ') {
+  // Campus / multi-wing tech hubs
+  if (['KLA2', 'NBO', 'LOS', 'ABJ', 'JNB', 'CMN', 'TLL', 'RTM', 'BCN', 'BOM', 'CGK', 'SGN', 'SEL', 'AUS', 'MDE'].includes(code)) {
     return (
       <svg viewBox="0 0 220 140" className="w-full h-full mix-blend-multiply" role="img" aria-label={label} fill="none" stroke="#13162A" strokeWidth="1.2">
         <path d="M18 106 L74 72 L120 90 L166 64 L204 82 L204 102 L152 126 L94 104 L46 124 L18 112 Z" fill="#fff" />
@@ -46,7 +46,8 @@ function FallbackArchitecturalSvg({ code, label }: { code: PropertyCode; label: 
     );
   }
 
-  if (code === 'ZNZ' || code === 'DAR') {
+  // Historic port / waterfront terraces
+  if (['ZNZ', 'DAR', 'MBA', 'OPO', 'CMB', 'TPE', 'BKK'].includes(code)) {
     return (
       <svg viewBox="0 0 220 140" className="w-full h-full mix-blend-multiply" role="img" aria-label={label} fill="none" stroke="#13162A" strokeWidth="1.2">
         <rect x="14" y="64" width="192" height="48" fill="#fff" />
@@ -64,7 +65,8 @@ function FallbackArchitecturalSvg({ code, label }: { code: PropertyCode; label: 
     );
   }
 
-  if (code === 'CPT' || code === 'CAI' || code === 'DXB' || code === 'LON') {
+  // Tier 3 Flagship urban residences
+  if (['CPT', 'CAI', 'DXB', 'LON', 'HAM', 'LIS', 'BLR', 'SIN', 'TYO', 'NYC', 'GRU'].includes(code)) {
     return (
       <svg viewBox="0 0 220 160" className="w-full h-full mix-blend-multiply" role="img" aria-label={label} fill="none" stroke="#13162A" strokeWidth="1.2">
         <rect x="84" y="18" width="58" height="122" fill="#fff" />
@@ -84,7 +86,7 @@ function FallbackArchitecturalSvg({ code, label }: { code: PropertyCode; label: 
     );
   }
 
-  if (code === 'KGL' || code === 'ACC' || code === 'DKR') {
+  if (['KGL', 'ACC', 'DKR', 'ABV', 'AMM'].includes(code)) {
     return (
       <svg viewBox="0 0 220 150" className="w-full h-full mix-blend-multiply" role="img" aria-label={label} fill="none" stroke="#13162A" strokeWidth="1.2">
         <rect x="30" y="34" width="128" height="96" fill="#fff" />

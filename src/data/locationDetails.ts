@@ -1,7 +1,8 @@
 import type { Property } from '../types';
+import { OLLUR_MEDIA } from './ollurMedia';
 import { AMENITIES, STUDENT_LIFE_GALLERY } from './properties';
-
-const IMG_BASE = 'https://www.basecampstudent.com/wp-content/uploads';
+import { getLocationHistory, type LocationHistoryProfile } from './locationHistory';
+import { getLocationCulture, type LocationCultureProfile } from './locationCulture';
 
 export interface RoomDetailSpec {
   id: string;
@@ -94,27 +95,64 @@ export interface LocationDetailContent {
   distances: LocationDistance[];
   favouriteThingsTitle: string;
   favouriteThings: LocationHighlightSpot[];
+  history: LocationHistoryProfile;
+  culture: LocationCultureProfile;
 }
 
-const PROPERTY_COORDS: Record<string, { lat: number; lon: number; phone: string; email: string }> = {
-  KLA: { lat: 0.3346, lon: 32.5675, phone: '+256 393 240 110', email: 'kampala@ollur.network' },
+export const PROPERTY_COORDS: Record<string, { lat: number; lon: number; phone: string; email: string }> = {
+  // East Africa
+  KLA: { lat: 0.3346, lon: 32.5675, phone: '+256 393 240 110', email: 'kikoni@ollur.network' },
   KLA2: { lat: 0.3547, lon: 32.6152, phone: '+256 393 240 120', email: 'ntinda@ollur.network' },
-  ZNZ: { lat: -6.1659, lon: 39.2026, phone: '+255 242 230 090', email: 'zanzibar@ollur.network' },
   NBO: { lat: -1.2921, lon: 36.7852, phone: '+254 205 140 200', email: 'nairobi@ollur.network' },
+  MBA: { lat: -4.0435, lon: 39.6682, phone: '+254 41 222 0190', email: 'mombasa@ollur.network' },
   KGL: { lat: -1.9441, lon: 30.0897, phone: '+250 788 120 300', email: 'kigali@ollur.network' },
   DAR: { lat: -6.758, lon: 39.281, phone: '+255 222 110 450', email: 'dar@ollur.network' },
+  ZNZ: { lat: -6.1659, lon: 39.2026, phone: '+255 242 230 090', email: 'zanzibar@ollur.network' },
+  // West & Central Africa
   LOS: { lat: 6.5095, lon: 3.3711, phone: '+234 1 700 8820', email: 'lagos@ollur.network' },
+  ABV: { lat: 9.0765, lon: 7.4765, phone: '+234 9 700 4410', email: 'abuja@ollur.network' },
   ACC: { lat: 5.6358, lon: -0.1558, phone: '+233 302 990 140', email: 'accra@ollur.network' },
   ABJ: { lat: 5.36, lon: -3.99, phone: '+225 27 22 40 10', email: 'abidjan@ollur.network' },
   DKR: { lat: 14.6928, lon: -17.4567, phone: '+221 33 820 40 50', email: 'dakar@ollur.network' },
+  FIH: { lat: -4.3036, lon: 15.3029, phone: '+243 81 000 4120', email: 'kinshasa@ollur.network' },
+  // Southern Africa & Sahel
+  CPT: { lat: -33.9271, lon: 18.4481, phone: '+27 21 400 8120', email: 'capetown@ollur.network' },
+  JNB: { lat: -26.1929, lon: 28.0305, phone: '+27 11 400 7120', email: 'joburg@ollur.network' },
+  LUN: { lat: -15.4089, lon: 28.3137, phone: '+260 211 250 180', email: 'lusaka@ollur.network' },
   BKO: { lat: 12.6392, lon: -8.0029, phone: '+223 20 22 11 40', email: 'bamako@ollur.network' },
   OUA: { lat: 12.3714, lon: -1.5197, phone: '+226 25 30 14 20', email: 'ouaga@ollur.network' },
-  FIH: { lat: -4.3036, lon: 15.3029, phone: '+243 81 000 4120', email: 'kinshasa@ollur.network' },
-  CPT: { lat: -33.9271, lon: 18.4481, phone: '+27 21 400 8120', email: 'capetown@ollur.network' },
-  LUN: { lat: -15.4089, lon: 28.3137, phone: '+260 211 250 180', email: 'lusaka@ollur.network' },
+  // North Africa & Middle East
   CAI: { lat: 29.9602, lon: 31.2569, phone: '+20 2 2380 4100', email: 'cairo@ollur.network' },
+  CMN: { lat: 33.5951, lon: -7.6187, phone: '+212 522 400 810', email: 'casablanca@ollur.network' },
   DXB: { lat: 25.095, lon: 55.1561, phone: '+971 4 400 8810', email: 'dubai@ollur.network' },
+  AMM: { lat: 31.9566, lon: 35.9106, phone: '+962 6 500 2210', email: 'amman@ollur.network' },
+  // Hanseatic & Northern Europe
+  HAM: { lat: 53.5413, lon: 9.9937, phone: '+49 40 500 9120', email: 'hamburg@ollur.network' },
+  TLL: { lat: 59.4389, lon: 24.7281, phone: '+372 600 4120', email: 'tallinn@ollur.network' },
+  RTM: { lat: 51.9082, lon: 4.4488, phone: '+31 10 800 3190', email: 'rotterdam@ollur.network' },
   LON: { lat: 51.5245, lon: -0.0786, phone: '+44 20 7946 0880', email: 'london@ollur.network' },
+  // Mediterranean & Atlantic
+  LIS: { lat: 38.7069, lon: -9.1449, phone: '+351 21 000 4120', email: 'lisbon@ollur.network' },
+  OPO: { lat: 41.1419, lon: -8.6188, phone: '+351 22 000 3190', email: 'porto@ollur.network' },
+  BCN: { lat: 41.4036, lon: 2.1997, phone: '+34 93 000 5120', email: 'barcelona@ollur.network' },
+  // South Asia
+  BLR: { lat: 12.9719, lon: 77.6412, phone: '+91 80 4000 8120', email: 'bengaluru@ollur.network' },
+  BOM: { lat: 19.0596, lon: 72.8295, phone: '+91 22 4000 6120', email: 'mumbai@ollur.network' },
+  CMB: { lat: 6.9147, lon: 79.8487, phone: '+94 11 200 4120', email: 'colombo@ollur.network' },
+  // Southeast Asia
+  SIN: { lat: 1.3008, lon: 103.8589, phone: '+65 6000 4120', email: 'singapore@ollur.network' },
+  CGK: { lat: -6.2607, lon: 106.8135, phone: '+62 21 5000 4120', email: 'jakarta@ollur.network' },
+  SGN: { lat: 10.7905, lon: 106.6975, phone: '+84 28 3000 4120', email: 'saigon@ollur.network' },
+  BKK: { lat: 13.7796, lon: 100.5449, phone: '+66 2 000 4120', email: 'bangkok@ollur.network' },
+  // East Asia
+  TYO: { lat: 35.6674, lon: 139.6897, phone: '+81 3 5000 4120', email: 'tokyo@ollur.network' },
+  SEL: { lat: 37.5446, lon: 127.056, phone: '+82 2 000 4120', email: 'seoul@ollur.network' },
+  TPE: { lat: 25.0569, lon: 121.51, phone: '+886 2 0000 4120', email: 'taipei@ollur.network' },
+  // Americas
+  NYC: { lat: 40.7033, lon: -73.9881, phone: '+1 212 555 0194', email: 'nyc@ollur.network' },
+  AUS: { lat: 30.2557, lon: -97.7219, phone: '+1 512 555 0148', email: 'austin@ollur.network' },
+  MDE: { lat: 6.2106, lon: -75.5707, phone: '+57 604 000 4120', email: 'medellin@ollur.network' },
+  GRU: { lat: -23.5632, lon: -46.6914, phone: '+55 11 0000 4120', email: 'saopaulo@ollur.network' },
 };
 
 export function getPropertyContact(property: Property): { phone: string; email: string } {
@@ -129,30 +167,30 @@ const DEFAULT_MANAGERS: LocationManager[] = [
   {
     name: 'Grace Nabirye',
     role: 'House Lead · On-site 24/7',
-    photoUrl: `${IMG_BASE}/2022/05/Assistant-Basecamp-Manager-KAROL-PERZ-1024x1024.jpg`,
+    photoUrl: OLLUR_MEDIA.rooftopWellness,
     qa: [
       {
         question: 'When do house tours run?',
-        answer: 'Tours run Monday to Saturday at 10am and 4pm. Just bring your ID or passport — we’ll show you the pods, work lounge, solar room, and canteen.',
+        answer: 'Tours run Monday to Saturday at 10am and 4pm. Just bring your ID or passport — we’ll show you the pods, work lounge, backup power system, and canteen.',
       },
       {
         question: 'What makes Ollur different from a hostel?',
-        answer: 'One membership replaces separate rent, desk, data, and power bills. You also get a Passport Card that works as your NFC key across every Route hub.',
+        answer: 'One membership replaces separate rent, desk, data, and power bills. You also get a Passport Card that works as your NFC key across every city in the network.',
       },
     ],
   },
   {
-    name: 'Kwame Mensah',
+    name: 'Arjun Patel',
     role: 'Community & Cohorts Fellow',
-    photoUrl: `${IMG_BASE}/2023/09/Lounge-Spaces-BASECAMP-Student-Accommodation-Katowice2-1024x768.jpg`,
+    photoUrl: OLLUR_MEDIA.cityMakers,
     qa: [
       {
         question: 'What happens in the evenings?',
-        answer: 'Accelerator demo days, coding study groups, founder dinners, and quarterly Zanzibar sprint prep.',
+        answer: 'Accelerator demo days, coding study groups, founder dinners, and cross-city sprint preparation.',
       },
       {
         question: 'How do Stay Credits work?',
-        answer: 'Every stay or Passport Card swipe earns 5% back in Months 1–3, 8% in Months 4–11, and 10% from Month 12+, redeemable across any Ollur hub.',
+        answer: 'Every stay or Passport Card swipe earns 5% back in Months 1–3, 8% in Months 4–11, and 10% from Month 12+, redeemable across any Ollur hub worldwide.',
       },
     ],
   },
@@ -161,8 +199,8 @@ const DEFAULT_MANAGERS: LocationManager[] = [
 const DEFAULT_FAQS = [
   {
     id: 'h-faq-1',
-    question: 'Can I pay weekly via MoMo or M-Pesa?',
-    answer: 'Yes — Builder Pods start from $12 a week and Micro-passes from $3.20 a week, settled in local currency via MoMo, M-Pesa, bank transfer, or card.',
+    question: 'Can I pay weekly in local currency?',
+    answer: 'Yes — Builder Pods start from $12 a week and Micro-passes from $12 a week ($2.50/day), settled via MoMo, M-Pesa, UPI, Pix, bank transfer, or card.',
   },
   {
     id: 'h-faq-2',
@@ -172,12 +210,12 @@ const DEFAULT_FAQS = [
   {
     id: 'h-faq-3',
     question: 'What if the power or internet goes down?',
-    answer: 'Every Ollur outpost runs solar inverter backup power paired with Starlink and/or dual fibre so you stay online 24/7.',
+    answer: 'Every Ollur outpost runs solar/inverter backup power paired with Starlink and/or dual gigabit fibre so you stay online 24/7.',
   },
   {
     id: 'h-faq-4',
     question: 'Do I need a smartphone for the door or payments?',
-    answer: 'No. Your physical Ollur Passport Card combines a Visa/Mastercard chip with an NFC room key — and USSD works for feature phones.',
+    answer: 'No. Your physical Ollur Passport Card combines a Visa/Mastercard chip with an NFC room key — works even with a dead phone.',
   },
 ];
 
@@ -187,16 +225,16 @@ export function getLocationDetail(property: Property): LocationDetailContent {
 
   return {
     code: property.code,
-    heroTitle: `${property.name} — ${property.corridorLeg}`,
+    heroTitle: `${property.name} — ${property.country}`,
     subtitlePill: `${property.tier} · ${property.countryName}`,
     urgencyBanner: property.isLaunchWedge
-      ? `NEXT INTAKE: 6 JANUARY 2026 | ${property.name.toUpperCase()} (${property.corridorLeg.toUpperCase()})`
-      : `ONE MEMBERSHIP · ${property.corridorLeg.toUpperCase()} · ${property.hubsInLeg} HUBS IN CORRIDOR`,
+      ? `NEXT INTAKE: 6 JANUARY 2026 | ${property.name.toUpperCase()} (${property.countryName.toUpperCase()})`
+      : `ONE MEMBERSHIP · ${property.country.toUpperCase()} · ${property.hubsInLeg} HUBS IN REGION`,
     phone: contact.phone,
     email: contact.email,
     officeHours: [
       'Tours: Monday – Saturday, 10:00am and 4:00pm (bring ID).',
-      'Work Lounge: Open 24/7 with solar backup & Starlink/fibre.',
+      'Work Lounge: Open 24/7 with backup power & high-speed fibre/Starlink.',
       'Quiet hours in pods: 22:00 – 06:00. House lead lives on site.',
     ],
     mapEmbedQuery: property.address,
@@ -205,16 +243,16 @@ export function getLocationDetail(property: Property): LocationDetailContent {
     mapLon: coords.lon,
     heroGallery: [
       { url: property.imageUrl, alt: `${property.name} outpost main view` },
-      { url: `${IMG_BASE}/2025/04/11-study.webp`, alt: '24/7 work lounge with solar backup power' },
-      { url: `${IMG_BASE}/2025/04/10-social-areas.webp`, alt: 'Shared lounge and cohort demo area' },
-      { url: `${IMG_BASE}/2025/04/03-kitchenette.webp`, alt: 'Canteen and shared kitchen' },
-      { url: `${IMG_BASE}/2025/04/02-bathroom.webp`, alt: 'Modern private en-suite bathroom' },
+      { url: OLLUR_MEDIA.workLounge, alt: '24/7 work lounge with backup power' },
+      { url: OLLUR_MEDIA.heroDining, alt: 'Shared dining hall and cohort lounge' },
+      { url: OLLUR_MEDIA.canteenKitchen, alt: 'Canteen and shared kitchen' },
+      { url: OLLUR_MEDIA.privateEnsuite, alt: 'Modern private en-suite room' },
     ],
-    sharedSpacePreviewUrl: `${IMG_BASE}/2025/04/10-social-areas.webp`,
+    sharedSpacePreviewUrl: OLLUR_MEDIA.heroLounge,
     sharedSpaceTitle: `A normal house, rebuilt around builders in ${property.city}`,
     sharedSpaceCopy: [
       property.tagline,
-      'One membership replaces separate rent, desk, data, and power bills. Solar backup keeps the lights and Starlink/fibre online through every outage, while the canteen serves fresh meals from $0.80 paid with one tap on your Passport Card.',
+      'One membership replaces separate rent, desk, data, and power bills. Solar/inverter backup keeps the lights and internet online through every outage, while the canteen serves fresh meals paid with one tap on your Passport Card.',
     ],
     rooms: property.rooms.map((room, idx) => {
       const lowerName = room.name.toLowerCase();
@@ -225,11 +263,12 @@ export function getLocationDetail(property: Property): LocationDetailContent {
         : lowerName.includes('en-suite')
         ? 'Private room'
         : 'Lockable pod';
-      const photos = lowerName.includes('en-suite') || lowerName.includes('studio')
-        ? [`${IMG_BASE}/2025/04/02.webp`, `${IMG_BASE}/2025/04/02-bathroom.webp`, `${IMG_BASE}/2025/04/11-study.webp`]
-        : lowerName.includes('micro-pass')
-        ? [`${IMG_BASE}/2025/04/11-study.webp`, `${IMG_BASE}/2025/04/10-social-areas.webp`, `${IMG_BASE}/2025/04/01-wifi.webp`]
-        : [property.imageUrl, `${IMG_BASE}/2025/04/11-study.webp`, `${IMG_BASE}/2025/04/03-kitchenette.webp`];
+      const photos =
+        lowerName.includes('en-suite') || lowerName.includes('studio')
+          ? [OLLUR_MEDIA.privateEnsuite, OLLUR_MEDIA.workLounge, OLLUR_MEDIA.canteenKitchen]
+          : lowerName.includes('micro-pass')
+          ? [OLLUR_MEDIA.workLounge, OLLUR_MEDIA.heroLounge, OLLUR_MEDIA.cityMakers]
+          : [OLLUR_MEDIA.builderPod, OLLUR_MEDIA.workLounge, OLLUR_MEDIA.canteenKitchen];
 
       return {
         id: room.id,
@@ -253,7 +292,7 @@ export function getLocationDetail(property: Property): LocationDetailContent {
         photos,
         amenities: [
           room.sizeRangeLabel || `${room.sizeSqm} m²`,
-          'Solar backup power',
+          'Backup power & climate',
           'Starlink or fibre internet',
           '24/7 work lounge desk',
           'Canteen & shared kitchen',
@@ -270,19 +309,19 @@ export function getLocationDetail(property: Property): LocationDetailContent {
       iconName: a.iconName,
     })),
     impactQuote:
-      '“One card for the whole campus — and everywhere the Route goes. Pay via MoMo or M-Pesa, tap the door even with a dead phone, and earn 5–10% Stay Credits.”',
-    impactAuthor: 'Ollur Network · Master Concept v3',
+      '“One card for the whole campus — and every connected city across the globe. Tap the door even with a dead phone, and earn 5–10% Stay Credits.”',
+    impactAuthor: 'Ollur Global Network',
     impactImageUrl: property.imageUrl,
     impactStats: [
-      { value: '212', label: 'target hubs across 6 economic corridors & 39+ countries', highlight: true, iconName: 'building' },
+      { value: '10', label: 'global regions spanning historic port & startup ignition cities', highlight: true, iconName: 'building' },
       { value: '5–10%', label: 'Stay Credits earned on every stay & Passport Card swipe', iconName: 'home' },
-      { value: '24/7', label: 'solar backup power, Starlink/fibre & on-site house lead', iconName: 'shield' },
-      { value: '$0.80', label: 'starting daily Micro-Pass & canteen meals in emerging hubs', iconName: 'bed' },
+      { value: '24/7', label: 'backup power, high-speed fibre/Starlink & on-site house lead', iconName: 'shield' },
+      { value: '$2.50', label: 'starting daily Micro-Pass in emerging hubs', iconName: 'bed' },
     ],
     dayInLifeTitle: `A day at Ollur ${property.name}`,
-    dayInLifeImageUrl: `${IMG_BASE}/2024/07/Captura-de-pantalla-2024-07-18-155303.png`,
+    dayInLifeImageUrl: OLLUR_MEDIA.heroDining,
     dayInLifeQuote:
-      '06:30 Coffee and a shower — solar-heated water, canteen coffee from $0.80.\n08:00 The work lounge fills — desks, power and fibre to study, build, and apply.\n13:00 Lunch with the house — bowls, rice and local plates, paid with one tap.\n18:00 Cohort session — accelerator demo day, guest builder or study group.\n22:00 Quiet hours — pods are for sleeping; the lounge stays open for night owls.',
+      '06:30 Coffee and a shower — hot water, canteen coffee from $1.00 in emerging hubs.\n08:00 The work lounge fills — desks, power and fibre to study, build, and apply.\n13:00 Lunch with the house — bowls, rice and local plates, paid with one tap.\n18:00 Cohort session — accelerator demo day, guest builder or study group.\n22:00 Quiet hours — pods are for sleeping; the lounge stays open for night owls.',
     dayInLifeGallery: STUDENT_LIFE_GALLERY,
     faqs: DEFAULT_FAQS,
     managersTitle: `House Leads at ${property.name}`,
@@ -290,26 +329,22 @@ export function getLocationDetail(property: Property): LocationDetailContent {
       'Every Ollur outpost is anchored by an on-site house lead and work-trade student fellows who keep the space welcoming, safe, and running 24/7.',
     managers: DEFAULT_MANAGERS,
     funTitle: `You will not be the only builder in ${property.city}`,
-    funPhotos: [
-      `${IMG_BASE}/2026/02/1300159.jpg`,
-      `${IMG_BASE}/2025/04/10-social-areas.webp`,
-      `${IMG_BASE}/2025/04/04.webp`,
-    ],
+    funPhotos: [OLLUR_MEDIA.communityDemo, OLLUR_MEDIA.heroCourtyard, OLLUR_MEDIA.cityMakers],
     funItems: [
-      { title: 'Accelerator Demo Days', body: 'Hosted right inside the work lounge — bringing visiting founders, mentors, and investors to your doorstep.' },
-      { title: 'Bootcamp Study Groups', body: 'Peer coding circles and exam prep run every evening with solar-backed fibre.' },
-      { title: 'Zanzibar Sprint Retreats', body: 'Every quarter, members across all 6 corridors meet at the Zanzibar sprint campus.' },
+      { title: 'Accelerator Demo Days', body: 'Hosted right inside the work lounge — bringing visiting founders, mentors, and peers to your doorstep.' },
+      { title: 'Bootcamp Study Groups', body: 'Peer coding circles and exam prep run every evening with reliable high-speed internet.' },
+      { title: 'Global Sprint Retreats', body: 'Every quarter, members across all 10 regions gather at coastal campuses like Zanzibar, Lisbon, and Bali.' },
     ],
-    gettingAroundTitle: `Connected inside ${property.city} & ${property.corridorLeg}`,
+    gettingAroundTitle: `Connected inside ${property.city} & ${property.country}`,
     distances: [
       { label: 'to nearest campus / tech hub', time: '05min.', iconName: 'bus' },
       { label: 'walk to local cafés & markets', time: '04min.', iconName: 'utensils' },
-      { label: 'walk to transit corridor', time: '06min.', iconName: 'train' },
+      { label: 'walk to transit / port link', time: '06min.', iconName: 'train' },
       { label: 'to green space & courtyard', time: '02min.', iconName: 'trees' },
       { label: 'to pharmacy & groceries', time: '05min.', iconName: 'shopping' },
       { label: 'outpost local rate note', time: property.localCurrencyNote.split(' ')[0], iconName: 'bag' },
     ],
-    favouriteThingsTitle: `Inside ${property.corridorLeg}`,
+    favouriteThingsTitle: `Inside ${property.country}`,
     favouriteThings: [
       {
         number: '01',
@@ -320,16 +355,18 @@ export function getLocationDetail(property: Property): LocationDetailContent {
       {
         number: '02',
         title: 'Ollur Passport Card Access',
-        description: 'Fund via MoMo, M-Pesa, bank transfer, or Apple Pay. Spend globally with 0% internal fee and earn 5–10% Stay Credits.',
-        imageUrl: `${IMG_BASE}/2025/04/11-study.webp`,
+        description: 'Fund via MoMo, M-Pesa, UPI, Pix, bank transfer, or Apple Pay. Spend globally with zero friction and earn 5–10% Stay Credits.',
+        imageUrl: OLLUR_MEDIA.passportNfc,
       },
       {
         number: '03',
-        title: 'Portable Membership Across 212 Hubs',
-        description: `Your membership and Stay Credits travel seamlessly between ${property.name} and every hub across all 6 economic corridors.`,
-        imageUrl: `${IMG_BASE}/2025/04/10-social-areas.webp`,
+        title: 'Portable Membership Worldwide',
+        description: `Your membership and Stay Credits travel seamlessly between ${property.name} and every hub across all 10 global regions.`,
+        imageUrl: OLLUR_MEDIA.campusExterior,
       },
     ],
+    history: getLocationHistory(property),
+    culture: getLocationCulture(property),
   };
 }
 
