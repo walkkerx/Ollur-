@@ -15,6 +15,8 @@ import {
   ArrowRight,
   BookOpen,
   Calendar,
+  CalendarDays,
+  CalendarPlus,
   Check,
   Clock,
   Copy,
@@ -25,6 +27,7 @@ import {
   LayoutDashboard,
   Loader2,
   LogOut,
+  MapPin,
   MessageSquare,
   ShieldCheck,
   Sparkles,
@@ -34,6 +37,12 @@ import {
   Zap,
 } from 'lucide-react';
 import { formatMoney } from '../data/properties';
+import {
+  downloadEventIcs,
+  formatEventDate,
+  getEventCategoryMeta,
+  getUpcomingNetworkEvents,
+} from '../data/events';
 import { useLocale } from '../contexts/LocaleContext';
 import {
   db,
@@ -43,13 +52,20 @@ import {
   signInWithGoogle,
   signOutUser,
 } from '../firebase';
-import type { BookingRecord, InquiryRecord, WaitingListRecord } from '../types';
+import type {
+  BookingRecord,
+  EventRsvpRecord,
+  InquiryRecord,
+  WaitingListRecord,
+} from '../types';
 import { OllurLogo } from './Navbar';
+import { EventsCalendar } from './EventsCalendar';
 
 export type PortalTab =
   | 'overview'
   | 'passport'
   | 'coop'
+  | 'events'
   | 'bookings'
   | 'waitlist'
   | 'inquiries'
@@ -147,6 +163,8 @@ export function PortalModal({
   const [bookings, setBookings] = useState<BookingRecord[]>([]);
   const [waitlist, setWaitlist] = useState<WaitingListRecord[]>([]);
   const [inquiries, setInquiries] = useState<InquiryRecord[]>([]);
+  const [eventRsvps, setEventRsvps] = useState<EventRsvpRecord[]>([]);
+  const [eventsSubTab, setEventsSubTab] = useState<'rsvps' | 'calendar'>('rsvps');
   const [busyId, setBusyId] = useState<string | null>(null);
   const [copiedRef, setCopiedRef] = useState<string | null>(null);
   const [authError, setAuthError] = useState('');
@@ -172,11 +190,17 @@ export function PortalModal({
         const iQuery = isAdmin
           ? query(collection(db, 'inquiries'), limit(50))
           : query(collection(db, 'inquiries'), where('userId', '==', user!.uid), limit(50));
+        const eQuery = query(
+          collection(db, 'eventRsvps'),
+          where('userId', '==', user!.uid),
+          limit(50)
+        );
 
-        const [bSnap, wSnap, iSnap] = await Promise.all([
+        const [bSnap, wSnap, iSnap, eSnap] = await Promise.all([
           getDocs(bQuery),
           getDocs(wQuery),
           getDocs(iQuery),
+          getDocs(eQuery),
         ]);
 
         if (!active) return;
@@ -189,6 +213,9 @@ export function PortalModal({
         );
         setInquiries(
           iSnap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<InquiryRecord, 'id'>) }))
+        );
+        setEventRsvps(
+          eSnap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<EventRsvpRecord, 'id'>) }))
         );
       } catch (error) {
         handleFirestoreError(error, OperationType.LIST, 'portal');
@@ -212,6 +239,26 @@ export function PortalModal({
     () => inquiries.filter((i) => i.status !== 'resolved').length,
     [inquiries]
   );
+
+  const goingRsvps = useMemo(
+    () =>
+      eventRsvps
+        .filter((r) => r.status === 'going')
+        .sort((a, b) =>
+          a.eventDate === b.eventDate
+            ? a.startTime.localeCompare(b.startTime)
+            : a.eventDate.localeCompare(b.eventDate)
+        ),
+    [eventRsvps]
+  );
+
+  const networkEventById = useMemo(() => {
+    const map = new Map<string, ReturnType<typeof getUpcomingNetworkEvents>[number]>();
+    for (const ev of getUpcomingNetworkEvents()) {
+      map.set(ev.id, ev);
+    }
+    return map;
+  }, []);
 
   const passportStats = useMemo(() => {
     const tenureMonths = activeBookings.reduce(
@@ -352,6 +399,23 @@ export function PortalModal({
     }
   };
 
+  const handleCancelRsvp = async (item: EventRsvpRecord) => {
+    setBusyId(item.id);
+    try {
+      await updateDoc(doc(db, 'eventRsvps', item.id), {
+        status: 'cancelled',
+        updatedAt: serverTimestamp(),
+      });
+      setEventRsvps((prev) =>
+        prev.map((r) => (r.id === item.id ? { ...r, status: 'cancelled' } : r))
+      );
+    } catch (error) {
+      handleFirestoreError(error, OperationType.UPDATE, `eventRsvps/${item.id}`);
+    } finally {
+      setBusyId(null);
+    }
+  };
+
   const isAdmin = isAdminEmail(user?.email);
   const cardDigits = (user?.uid || '4829').slice(-4).toUpperCase();
   const userInitial = (user?.displayName || user?.email || 'O').trim().charAt(0).toUpperCase();
@@ -371,6 +435,7 @@ export function PortalModal({
     {
       group: 'Your Activity',
       items: [
+        { id: 'events', label: 'Events & Calendar', badge: goingRsvps.length, icon: CalendarDays },
         { id: 'bookings', label: t('portal_bookings'), badge: activeBookings.length, icon: Calendar },
         { id: 'waitlist', label: t('portal_waitlist'), badge: waitlist.length, icon: Clock },
         { id: 'inquiries', label: 'Messages & Tours', badge: openInquiriesCount, icon: MessageSquare },
@@ -387,7 +452,7 @@ export function PortalModal({
   const tabMeta: Record<PortalTab, { title: string; subtitle: string }> = {
     overview: {
       title: `Welcome${user?.displayName ? `, ${user.displayName.split(' ')[0]}` : ''}`,
-      subtitle: 'Your live snapshot across stays, Passport credits, and tours.',
+      subtitle: 'Your live snapshot across stays, events, Passport credits, and tours.',
     },
     passport: {
       title: 'Passport & Card',
@@ -396,6 +461,10 @@ export function PortalModal({
     coop: {
       title: 'Rent-to-Earn™ Co-op',
       subtitle: 'Portable Dynamic Equity™ savings toward your own future home.',
+    },
+    events: {
+      title: 'Events & Calendar',
+      subtitle: 'Workshops, hackathons, and community dinners across the Ollur network.',
     },
     bookings: {
       title: t('portal_bookings'),
@@ -557,6 +626,7 @@ export function PortalModal({
                   setBookings([]);
                   setWaitlist([]);
                   setInquiries([]);
+                  setEventRsvps([]);
                 }}
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[#111111]/15 text-xs font-semibold text-[#57534E] hover:text-[#111111] hover:bg-white cursor-pointer"
               >
@@ -862,17 +932,20 @@ export function PortalModal({
 
                         <button
                           type="button"
-                          onClick={() => setTab('inquiries')}
+                          onClick={() => {
+                            setEventsSubTab(goingRsvps.length > 0 ? 'rsvps' : 'calendar');
+                            setTab('events');
+                          }}
                           className="text-left rounded-2xl bg-[#F6F5F1] border border-[#EFEEEA] hover:border-[#111111]/25 p-4 transition-colors cursor-pointer"
                         >
                           <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#57534E]">
-                            Open Messages
+                            Saved Events
                           </p>
                           <p className="font-display text-xl sm:text-2xl font-extrabold text-[#111111] mt-1 tabular-nums">
-                            {openInquiriesCount}
+                            {goingRsvps.length}
                           </p>
-                          <p className="text-[11px] text-[#57534E] mt-1">
-                            Tours &amp; support →
+                          <p className="text-[11px] text-[#077b80] font-semibold mt-1">
+                            View calendar →
                           </p>
                         </button>
                       </div>
@@ -987,12 +1060,15 @@ export function PortalModal({
 
                           <button
                             type="button"
-                            onClick={() => setTab('passport')}
+                            onClick={() => {
+                              setEventsSubTab('calendar');
+                              setTab('events');
+                            }}
                             className="p-3.5 rounded-xl bg-[#F6F5F1] hover:bg-[#E9FFED] border border-[#EFEEEA] flex items-center justify-between gap-2 text-left transition-colors cursor-pointer"
                           >
                             <span className="flex items-center gap-2.5 text-xs font-bold text-[#111111]">
-                              <CreditCard className="w-4 h-4 text-[#0aa3a9]" />
-                              Open Passport &amp; Check-In Card
+                              <CalendarDays className="w-4 h-4 text-[#0aa3a9]" />
+                              Browse workshops &amp; dinners
                             </span>
                             <ArrowRight className="w-3.5 h-3.5 text-[#57534E]" />
                           </button>
@@ -1222,6 +1298,143 @@ export function PortalModal({
                           </span>
                         </p>
                       </div>
+                    </div>
+                  )}
+
+                  {/* EVENTS & CALENDAR */}
+                  {tab === 'events' && (
+                    <div className="space-y-4">
+                      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#EFEEEA] pb-3">
+                        <div className="inline-flex items-center gap-1.5 rounded-full bg-[#F6F5F1] p-1">
+                          <button
+                            type="button"
+                            onClick={() => setEventsSubTab('rsvps')}
+                            className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-colors cursor-pointer ${
+                              eventsSubTab === 'rsvps'
+                                ? 'bg-[#111111] text-white'
+                                : 'text-[#57534E] hover:text-[#111111]'
+                            }`}
+                          >
+                            My RSVPs ({goingRsvps.length})
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setEventsSubTab('calendar')}
+                            className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-colors cursor-pointer ${
+                              eventsSubTab === 'calendar'
+                                ? 'bg-[#111111] text-white'
+                                : 'text-[#57534E] hover:text-[#111111]'
+                            }`}
+                          >
+                            Browse Calendar
+                          </button>
+                        </div>
+                      </div>
+
+                      {eventsSubTab === 'rsvps' ? (
+                        goingRsvps.length === 0 ? (
+                          <div className="py-10 text-center space-y-3 rounded-2xl bg-[#F6F5F1] border border-[#EFEEEA] p-6">
+                            <CalendarDays className="w-7 h-7 text-[#0aa3a9] mx-auto" />
+                            <p className="text-sm font-semibold text-[#111111]">
+                              No saved event RSVPs yet.
+                            </p>
+                            <p className="text-xs text-[#57534E] max-w-sm mx-auto">
+                              Browse upcoming workshops, hackathons, and Sunday dinners across our outposts to reserve your seat.
+                            </p>
+                            <button
+                              type="button"
+                              onClick={() => setEventsSubTab('calendar')}
+                              className="px-5 py-2.5 rounded-full bg-[#bb1e07] hover:bg-[#941705] text-white text-xs font-bold cursor-pointer"
+                            >
+                              Explore events calendar
+                            </button>
+                          </div>
+                        ) : (
+                          <div className="space-y-3">
+                            {goingRsvps.map((rsvp) => {
+                              const cat = getEventCategoryMeta(rsvp.category);
+                              const matchedEvent = networkEventById.get(rsvp.eventId);
+                              return (
+                                <div
+                                  key={rsvp.id}
+                                  className="p-4 rounded-2xl border border-[#0aa3a9]/25 bg-[#E9FFED]/50 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                                >
+                                  <div className="space-y-1 min-w-0">
+                                    <div className="flex flex-wrap items-center gap-2">
+                                      <span
+                                        className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border text-[10px] font-bold uppercase tracking-[0.1em] ${cat.badgeClass}`}
+                                      >
+                                        <span className={`w-1.5 h-1.5 rounded-full ${cat.dotClass}`} />
+                                        {cat.shortLabel}
+                                      </span>
+                                      <span className="text-xs font-bold text-[#111111] tabular-nums">
+                                        {formatEventDate(rsvp.eventDate)} · {rsvp.startTime}
+                                      </span>
+                                    </div>
+                                    <h4 className="font-display text-base font-bold text-[#111111] truncate">
+                                      {rsvp.eventTitle}
+                                    </h4>
+                                    <p className="text-xs text-[#57534E] inline-flex items-center gap-1.5">
+                                      <MapPin className="w-3.5 h-3.5 text-[#0aa3a9] shrink-0" />
+                                      <span>
+                                        {rsvp.locationSpace} · {rsvp.propertyName}
+                                      </span>
+                                    </p>
+                                  </div>
+                                  <div className="flex flex-wrap items-center gap-2 shrink-0">
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        downloadEventIcs(
+                                          matchedEvent || {
+                                            id: rsvp.eventId,
+                                            propertyCode: rsvp.propertyCode,
+                                            propertyName: rsvp.propertyName,
+                                            city: rsvp.propertyName,
+                                            countryName: '',
+                                            country: 'East Africa',
+                                            title: rsvp.eventTitle,
+                                            category: rsvp.category,
+                                            date: rsvp.eventDate,
+                                            startTime: rsvp.startTime,
+                                            endTime: rsvp.startTime,
+                                            locationSpace: rsvp.locationSpace,
+                                            hostName: 'Ollur Community Team',
+                                            hostRole: 'House Host',
+                                            capacity: 30,
+                                            baseRegistered: 10,
+                                            description: `Resident RSVP at ${rsvp.propertyName}.`,
+                                            highlights: [],
+                                          }
+                                        )
+                                      }
+                                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[#D9D6D2] bg-white hover:border-[#111111] text-[11px] font-semibold text-[#111111] cursor-pointer"
+                                    >
+                                      <CalendarPlus className="w-3.5 h-3.5 text-[#0aa3a9]" />
+                                      .ics
+                                    </button>
+                                    <button
+                                      type="button"
+                                      disabled={busyId === rsvp.id}
+                                      onClick={() => handleCancelRsvp(rsvp)}
+                                      className="px-3 py-1.5 rounded-full border border-[#bb1e07]/40 text-[#bb1e07] text-xs font-semibold hover:bg-[#bb1e07] hover:text-white transition-colors cursor-pointer disabled:opacity-50"
+                                    >
+                                      {busyId === rsvp.id ? 'Updating...' : 'Cancel RSVP'}
+                                    </button>
+                                  </div>
+                                </div>
+                              );
+                            })}
+                          </div>
+                        )
+                      ) : (
+                        <EventsCalendar
+                          mode="portal"
+                          user={user}
+                          externalRsvps={eventRsvps}
+                          onRsvpsChange={setEventRsvps}
+                        />
+                      )}
                     </div>
                   )}
 

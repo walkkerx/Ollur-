@@ -50,6 +50,7 @@ import { getLocationDetail, getRoomBookingSlots, type LocationDistance } from '.
 import type { CountryFilter, Property, RoomOption } from '../types';
 import { ResilientImage } from './ResilientImage';
 import { ReviewsSection } from './ReviewsSection';
+import { EventsCalendar } from './EventsCalendar';
 import { BuildingSketch } from './BuildingSketch';
 import { Reveal } from './Reveal';
 
@@ -1200,6 +1201,9 @@ export function LocationDetailPage({
               </div>
             ))}
           </div>
+
+          {/* Interactive Events & Programming Calendar */}
+          <EventsCalendar mode="location" property={property} user={user} />
         </Reveal>
       </section>
 

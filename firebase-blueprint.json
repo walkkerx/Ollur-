@@ -403,6 +403,103 @@
         "userId", "authorName", "locationCode", "locationName",
         "rating", "language", "stayPeriod", "comment", "createdAt", "updatedAt"
       ]
+    },
+    "EventRsvp": {
+      "title": "EventRsvp",
+      "description": "Private resident RSVP for a house workshop, hackathon, social dinner, or field outing, keyed deterministically by {userId}_{eventId}.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner Firebase Auth UID."
+        },
+        "eventId": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 96,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Deterministic community event identifier."
+        },
+        "propertyCode": {
+          "type": "string",
+          "enum": [
+            "KLA", "KLA2", "ZNZ", "NBO", "MBA", "KGL", "DAR",
+            "LOS", "ABV", "ACC", "ABJ", "DKR", "FIH",
+            "CPT", "JNB", "LUN", "BKO", "OUA",
+            "CAI", "CMN", "DXB", "AMM",
+            "HAM", "TLL", "RTM", "LON",
+            "LIS", "OPO", "BCN",
+            "BLR", "BOM", "CMB",
+            "SIN", "CGK", "SGN", "BKK",
+            "TYO", "SEL", "TPE",
+            "AUS", "NYC", "MDE", "GRU",
+            "CPH2", "CPH3", "AAR", "MAL",
+            "WWEN", "WWOL", "LDZ1", "LDZ2", "KAT", "KRK", "WRO",
+            "PROT", "LEI", "DTM", "PC", "WRO-H"
+          ],
+          "description": "Host outpost property identifier code."
+        },
+        "propertyName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Display name of the host outpost."
+        },
+        "eventTitle": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 120,
+          "description": "Title of the event."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["workshop", "hackathon", "dinner", "field"],
+          "description": "Event programming category."
+        },
+        "eventDate": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "description": "Scheduled local date (YYYY-MM-DD)."
+        },
+        "startTime": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 5,
+          "pattern": "^\\d{2}:\\d{2}$",
+          "description": "Scheduled local start time (HH:MM)."
+        },
+        "locationSpace": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Room or outdoor space inside the house."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["going", "cancelled"],
+          "description": "RSVP status; owners may toggle going and cancelled."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-updated timestamp."
+        }
+      },
+      "required": [
+        "userId", "eventId", "propertyCode", "propertyName", "eventTitle",
+        "category", "eventDate", "startTime", "locationSpace", "status",
+        "createdAt", "updatedAt"
+      ]
     }
   },
   "firestore": {
@@ -425,6 +522,10 @@
     "/reviews/{reviewId}": {
       "schema": { "$ref": "#/entities/Review" },
       "description": "Public resident reviews with owner-only edit and delete."
+    },
+    "/eventRsvps/{rsvpId}": {
+      "schema": { "$ref": "#/entities/EventRsvp" },
+      "description": "Private resident event RSVPs scoped to owner UID."
     }
   }
 }

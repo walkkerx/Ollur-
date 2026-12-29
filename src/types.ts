@@ -200,3 +200,43 @@ export interface FaqItem {
   question: string;
   answer: string;
 }
+
+export type EventCategory = 'workshop' | 'hackathon' | 'dinner' | 'field';
+
+export interface CommunityEvent {
+  id: string;
+  propertyCode: PropertyCode;
+  propertyName: string;
+  city: string;
+  countryName: string;
+  country: Country;
+  title: string;
+  category: EventCategory;
+  date: string; // YYYY-MM-DD
+  startTime: string; // HH:MM (24h local)
+  endTime: string; // HH:MM (24h local)
+  locationSpace: string;
+  hostName: string;
+  hostRole: string;
+  capacity: number;
+  baseRegistered: number;
+  description: string;
+  highlights: string[];
+}
+
+export interface EventRsvpRecord {
+  id: string;
+  userId: string;
+  eventId: string;
+  propertyCode: PropertyCode;
+  propertyName: string;
+  eventTitle: string;
+  category: EventCategory;
+  eventDate: string; // YYYY-MM-DD
+  startTime: string; // HH:MM
+  locationSpace: string;
+  status: 'going' | 'cancelled';
+  createdAt: Timestamp | null;
+  updatedAt: Timestamp | null;
+}
+

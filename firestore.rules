@@ -48,6 +48,10 @@ service cloud.firestore {
       return d is string && d.size() == 10 && d.matches('^\\d{4}-\\d{2}-\\d{2}$');
     }
 
+    function isValidTimeStr(t) {
+      return t is string && t.size() == 5 && t.matches('^\\d{2}:\\d{2}$');
+    }
+
     function isValidPropertyCode(code) {
       return code is string && code in [
         // East Africa
@@ -227,6 +231,31 @@ service cloud.firestore {
         && data.updatedAt is timestamp;
     }
 
+    function isValidEventRsvp(data) {
+      return data.keys().hasAll([
+          'userId', 'eventId', 'propertyCode', 'propertyName', 'eventTitle',
+          'category', 'eventDate', 'startTime', 'locationSpace', 'status',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId', 'eventId', 'propertyCode', 'propertyName', 'eventTitle',
+          'category', 'eventDate', 'startTime', 'locationSpace', 'status',
+          'createdAt', 'updatedAt'
+        ])
+        && data.userId is string && isValidId(data.userId)
+        && data.eventId is string && data.eventId.size() >= 4 && data.eventId.size() <= 96 && data.eventId.matches('^[a-zA-Z0-9_\\-]+$')
+        && isValidPropertyCode(data.propertyCode)
+        && data.propertyName is string && data.propertyName.size() >= 2 && data.propertyName.size() <= 80
+        && data.eventTitle is string && data.eventTitle.size() >= 3 && data.eventTitle.size() <= 120
+        && data.category is string && data.category in ['workshop', 'hackathon', 'dinner', 'field']
+        && isValidDateStr(data.eventDate)
+        && isValidTimeStr(data.startTime)
+        && data.locationSpace is string && data.locationSpace.size() >= 2 && data.locationSpace.size() <= 80
+        && data.status is string && data.status in ['going', 'cancelled']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
     // --- Admin Lookup Collection (server-managed only) ---
     match /admins/{adminId} {
       allow read, write: if false;
@@ -369,6 +398,33 @@ service cloud.firestore {
           )
         );
       allow delete: if isSignedIn() && isValidId(reviewId) && (resource.data.userId == request.auth.uid || isAdmin());
+    }
+
+    // --- Event RSVPs (Private resident schedule) ---
+    match /eventRsvps/{rsvpId} {
+      allow get: if isSignedIn() && isValidId(rsvpId) && (resource.data.userId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow create: if isVerified() && isValidId(rsvpId)
+        && isValidEventRsvp(incoming())
+        && incoming().userId == request.auth.uid
+        && rsvpId == request.auth.uid + '_' + incoming().eventId
+        && incoming().status == 'going'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerified() && isValidId(rsvpId)
+        && isValidEventRsvp(incoming())
+        && incoming().userId == existing().userId
+        && incoming().eventId == existing().eventId
+        && incoming().propertyCode == existing().propertyCode
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() || (
+            existing().userId == request.auth.uid
+            && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+          )
+        );
+      allow delete: if isSignedIn() && isValidId(rsvpId) && (resource.data.userId == request.auth.uid || isAdmin());
     }
   }
 }
